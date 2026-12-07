@@ -42,15 +42,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Conferir a chave de assinatura
-        run: |
-          if [ -z "$CHAVE" ]; then
-            echo "::error::Falta o segredo CORTESPRO_CHAVE_PRIVADA (Settings > Secrets and variables > Actions)."
-            exit 1
-          fi
-        env:
-          CHAVE: ${{ secrets.CORTESPRO_CHAVE_PRIVADA }}
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -61,6 +52,11 @@ jobs:
           sudo apt-get install -y -q nsis unzip
           python -m pip install -q uv pefile cryptography
 
+      - name: Conferir a chave de assinatura
+        run: python ferramentas/preparar_chave.py "$RUNNER_TEMP/chave.pem"
+        env:
+          CHAVE: ${{ secrets.CORTESPRO_CHAVE_PRIVADA }}
+
       - name: Gerar o instalador (Windows)
         run: bash instalador/gerar_instalador.sh
 
@@ -69,7 +65,6 @@ jobs:
           V=${{ steps.versao.outputs.versao }}
           mkdir -p publicar
           cp "instalador/saida/CortesPro-Setup-$V.exe" "publicar/CortesPro-Setup-$V.exe"
-          printf '%s\n' "$CHAVE" > "$RUNNER_TEMP/chave.pem"
           # resumo pro aviso de atualização dentro do app: a 1ª novidade da lista em instalador/notas/X.Y.Z.md
           NOTAS=$( (grep -m1 '^- ' "instalador/notas/$V.md" 2>/dev/null || true) | sed -e 's/^- //' -e 's/\*\*//g' | cut -c1-160)
           python ferramentas/publicar_atualizacao.py "publicar/CortesPro-Setup-$V.exe" \
@@ -86,8 +81,6 @@ jobs:
           print("assinatura confere com a chave do app:", ok)
           sys.exit(0 if ok else "A chave do segredo não é a mesma do app (core/update_pubkey.txt).")
           PY
-        env:
-          CHAVE: ${{ secrets.CORTESPRO_CHAVE_PRIVADA }}
 
       - name: Publicar o Release
         run: |
