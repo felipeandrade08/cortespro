@@ -77,7 +77,26 @@ Pra usar outro disco (ex: `D:`), crie um `config.json` ao lado do `app.py`:
 - **Interface em português e inglês** (botão PT/EN).
 - **Atualização assinada (Ed25519)**: veja "Publicar uma atualização".
 
-## Publicar uma atualização
+## Publicar uma versão (automático)
+
+O robô **Publicar versão** (GitHub Actions) gera o instalador, assina a atualização e cria o Release sozinho.
+
+**Uma vez só:** cadastre a chave de atualização como segredo do repositório.
+
+1. Abra o arquivo `cortespro-chave-privada-atualizacao.pem` no Bloco de Notas e copie tudo, incluindo as linhas `-----BEGIN` e `-----END`.
+2. No GitHub, vá em **Settings → Secrets and variables → Actions → New repository secret**.
+3. Em **Name**, coloque `CORTESPRO_CHAVE_PRIVADA`. Em **Secret**, cole o conteúdo. Depois clique em **Add secret**.
+
+**A cada versão:**
+
+1. Mude a versão em `core/__init__.py` (ex: `"1.2.0"`).
+2. Opcional: escreva as novidades em `instalador/notas/1.2.0.md`. A primeira linha que começa com `- ` vira o aviso de atualização dentro do app.
+3. Vá na aba **Actions → Publicar versão → Run workflow**.
+4. Em uns 10 minutos o Release sai com o `CortesPro-Setup.exe`, o `atualizacao.json` e o `atualizacao.json.sig`. O link `.../releases/latest/download/CortesPro-Setup.exe` já passa a entregar a versão nova, e os apps instalados recebem o aviso.
+
+Se a versão já tiver sido publicada, o robô para e pede pra você aumentar o número.
+
+## Publicar uma atualização (manual)
 
 1. Gere o instalador novo (`bash instalador/gerar_instalador.sh`).
 2. Rode o comando:

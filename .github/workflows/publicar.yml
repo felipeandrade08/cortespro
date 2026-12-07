@@ -1,0 +1,101 @@
+# Publica uma versão nova do CortesPro nos Releases, sozinho.
+#
+# Como usar:
+#   1. Mude a versão em core/__init__.py (ex: "1.2.0") e, se quiser, escreva as novidades em
+#      instalador/notas/1.2.0.md
+#   2. Aba "Actions" > "Publicar versão" > "Run workflow"
+# Em ~10 minutos o Release vX.Y.Z aparece com o instalador e a atualização assinada, e o link
+# .../releases/latest/download/CortesPro-Setup.exe passa a entregar a versão nova.
+#
+# Precisa do segredo CORTESPRO_CHAVE_PRIVADA (conteúdo do arquivo .pem da chave de atualização):
+# Settings > Secrets and variables > Actions > New repository secret.
+
+name: Publicar versão
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ler a versão
+        id: versao
+        run: |
+          V=$(python3 -c "import re;print(re.search(r'\"(.+)\"',open('core/__init__.py').read())[1])")
+          echo "versao=$V" >> "$GITHUB_OUTPUT"
+          echo "Versão: $V"
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "::error::A versão $V já foi publicada. Aumente a versão em core/__init__.py antes de publicar de novo."
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Conferir a chave de assinatura
+        run: |
+          if [ -z "$CHAVE" ]; then
+            echo "::error::Falta o segredo CORTESPRO_CHAVE_PRIVADA (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+        env:
+          CHAVE: ${{ secrets.CORTESPRO_CHAVE_PRIVADA }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ferramentas de build
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q nsis unzip
+          python -m pip install -q uv pefile cryptography
+
+      - name: Gerar o instalador (Windows)
+        run: bash instalador/gerar_instalador.sh
+
+      - name: Assinar a atualização
+        run: |
+          V=${{ steps.versao.outputs.versao }}
+          mkdir -p publicar
+          cp "instalador/saida/CortesPro-Setup-$V.exe" "publicar/CortesPro-Setup-$V.exe"
+          printf '%s\n' "$CHAVE" > "$RUNNER_TEMP/chave.pem"
+          # resumo pro aviso de atualização dentro do app: a 1ª novidade da lista em instalador/notas/X.Y.Z.md
+          NOTAS=$( (grep -m1 '^- ' "instalador/notas/$V.md" 2>/dev/null || true) | sed -e 's/^- //' -e 's/\*\*//g' | cut -c1-160)
+          python ferramentas/publicar_atualizacao.py "publicar/CortesPro-Setup-$V.exe" \
+            "https://github.com/${{ github.repository }}/releases/download/v$V/CortesPro-Setup.exe" \
+            --chave "$RUNNER_TEMP/chave.pem" --notas "${NOTAS:-Versão $V}"
+          rm -f "$RUNNER_TEMP/chave.pem"
+          mv "publicar/CortesPro-Setup-$V.exe" publicar/CortesPro-Setup.exe
+          # confere a assinatura com a chave pública que vai dentro do app
+          python - <<'PY'
+          import sys; sys.path.insert(0, ".")
+          from pathlib import Path
+          from core import update
+          ok = update.verify(Path("publicar/atualizacao.json").read_bytes(), Path("publicar/atualizacao.json.sig").read_text())
+          print("assinatura confere com a chave do app:", ok)
+          sys.exit(0 if ok else "A chave do segredo não é a mesma do app (core/update_pubkey.txt).")
+          PY
+        env:
+          CHAVE: ${{ secrets.CORTESPRO_CHAVE_PRIVADA }}
+
+      - name: Publicar o Release
+        run: |
+          V=${{ steps.versao.outputs.versao }}
+          NOTAS="instalador/notas/$V.md"
+          [ -f "$NOTAS" ] || printf 'Baixe o **CortesPro-Setup.exe** abaixo, abra e clique em **Próximo** até o fim.\n' > "$NOTAS"
+          gh release create "v$V" publicar/CortesPro-Setup.exe publicar/atualizacao.json publicar/atualizacao.json.sig \
+            --title "CortesPro $V" --notes-file "$NOTAS" --latest --target "${{ github.sha }}"
+          echo "Publicado: https://github.com/${{ github.repository }}/releases/tag/v$V"
+        env:
+          GH_TOKEN: ${{ github.token }}

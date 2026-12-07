@@ -12,3 +12,4 @@ __pycache__/
 # Saídas do build do instalador
 instalador/build/
 instalador/saida/
+publicar/
