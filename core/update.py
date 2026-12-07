@@ -26,11 +26,11 @@ from pathlib import Path
 from . import __version__, config
 
 PUBKEY_FILE = Path(__file__).resolve().parent / "update_pubkey.txt"
-# Endereço do atualizacao.json (Releases do repositório público de downloads).
+# Endereço do atualizacao.json (Releases do repositório felipeandrade08/cortespro (precisa ser público)).
 # O GitHub redireciona "latest/download" pro arquivo da versão mais recente.
 UPDATE_URL = os.environ.get(
     "CORTESPRO_UPDATE_URL",
-    "https://github.com/felipeandrade08/cortespro-download/releases/latest/download/atualizacao.json")
+    "https://github.com/felipeandrade08/cortespro/releases/latest/download/atualizacao.json")
 _state: dict = {"checking": False, "available": None, "error": None, "checked_at": None, "download": None}
 
 
