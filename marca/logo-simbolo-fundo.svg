@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" rx="116" fill="#0E1A1B"/><g transform="translate(56,56) scale(.78)"><defs>
+  <mask id="Fk" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+    <rect width="512" height="512" fill="#fff"/><path d="M214,160 L214,312 L342,236 Z" fill="#000"/></mask>
+  <clipPath id="Fa"><polygon points="-1443.8,1289.9 1948.4,-829.8 888.5,-2525.9 -2503.6,-406.2"/></clipPath>
+  <clipPath id="Fb"><polygon points="-1436.4,1301.8 1955.8,-817.9 3015.6,878.2 -376.5,2997.9"/></clipPath>
+</defs>
+<g transform="scale(1.0)">
+  <g clip-path="url(#Fb)"><path d="M152,64 H360 A96,96 0 0 1 456,160 V312 A96,96 0 0 1 360,408 H214 L118,470 L134,404 A96,96 0 0 1 56,312 V160 A96,96 0 0 1 152,64 Z" fill="#F2E34B" mask="url(#Fk)"/></g>
+  <g transform="translate(15.3,-9.5)"><g clip-path="url(#Fa)"><path d="M152,64 H360 A96,96 0 0 1 456,160 V312 A96,96 0 0 1 360,408 H214 L118,470 L134,404 A96,96 0 0 1 56,312 V160 A96,96 0 0 1 152,64 Z" fill="#F2E34B" mask="url(#Fk)"/></g></g>
+</g></g></svg>

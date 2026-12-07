@@ -1,0 +1,14 @@
+# NUNCA versionar: chave privada de atualização e configurações locais
+*.pem
+config.json
+app.pid
+
+# Ambiente e binários baixados
+.venv/
+ffmpeg/
+__pycache__/
+*.pyc
+
+# Saídas do build do instalador
+instalador/build/
+instalador/saida/

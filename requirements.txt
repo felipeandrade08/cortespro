@@ -1,0 +1,11 @@
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+yt-dlp>=2025.1.1
+faster-whisper>=1.1
+numpy>=1.26
+opencv-python-headless>=4.9,<5
+httpx>=0.27
+websocket-client>=1.7
+chat-downloader>=0.2.8
+cryptography>=42

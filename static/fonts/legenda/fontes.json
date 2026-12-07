@@ -1,0 +1,65 @@
+[
+ {
+  "id": "bangers",
+  "label": "Bangers",
+  "file": "bangers.ttf",
+  "family": "Bangers",
+  "full": "Bangers Regular",
+  "weight": "400",
+  "license": "OFL-1.1"
+ },
+ {
+  "id": "anton",
+  "label": "Anton",
+  "file": "anton.ttf",
+  "family": "Anton",
+  "full": "Anton Regular",
+  "weight": "400",
+  "license": "OFL-1.1"
+ },
+ {
+  "id": "archivo-black",
+  "label": "Archivo Black",
+  "file": "archivo-black.ttf",
+  "family": "Archivo Black",
+  "full": "Archivo Black Regular",
+  "weight": "400",
+  "license": "OFL-1.1"
+ },
+ {
+  "id": "luckiest-guy",
+  "label": "Luckiest Guy",
+  "file": "luckiest-guy.ttf",
+  "family": "Luckiest Guy",
+  "full": "Luckiest Guy Regular",
+  "weight": "400",
+  "license": "Apache-2.0"
+ },
+ {
+  "id": "montserrat",
+  "label": "Montserrat Black",
+  "file": "montserrat.ttf",
+  "family": "Montserrat Thin Black",
+  "full": "Montserrat Thin Black",
+  "weight": "900",
+  "license": "OFL-1.1"
+ },
+ {
+  "id": "poppins",
+  "label": "Poppins ExtraBold",
+  "file": "poppins.ttf",
+  "family": "Poppins ExtraBold",
+  "full": "Poppins ExtraBold",
+  "weight": "800",
+  "license": "OFL-1.1"
+ },
+ {
+  "id": "bebas-neue",
+  "label": "Bebas Neue",
+  "file": "bebas-neue.ttf",
+  "family": "Bebas Neue",
+  "full": "Bebas Neue Regular",
+  "weight": "400",
+  "license": "OFL-1.1"
+ }
+]
