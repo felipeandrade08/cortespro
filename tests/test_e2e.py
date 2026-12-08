@@ -43,7 +43,7 @@ try:
 
     from fastapi.testclient import TestClient
     import app as webapp
-    c = TestClient(webapp.app)
+    c = TestClient(webapp.app, base_url="http://127.0.0.1:8765", client=("127.0.0.1", 50000))
 
     def wait(jid, timeout=300):
         t = time.time()

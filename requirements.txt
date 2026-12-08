@@ -9,3 +9,4 @@ httpx>=0.27
 websocket-client>=1.7
 chat-downloader>=0.2.8
 cryptography>=42
+qrcode>=7.4

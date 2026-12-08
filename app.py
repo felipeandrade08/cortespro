@@ -24,12 +24,12 @@ from pathlib import Path
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core import __version__, chat, config, janela, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
+from core import __version__, chat, config, janela, remoto, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
 
 config.ensure_ffmpeg_on_path()
 
@@ -37,11 +37,53 @@ config.ensure_ffmpeg_on_path()
 async def _lifespan(_app):
     monitor.start()
     update.check_in_background()
+    if remoto.settings()["enabled"]:
+        remoto.start(_app)
     yield
     monitor.shutdown()
 
 
 app = FastAPI(title="CortesPro", lifespan=_lifespan)
+LOOPBACK = {"127.0.0.1", "::1"}
+MAIN_PORT = int(os.environ.get("CORTESPRO_PORT", 8765))
+
+
+def _is_local(request) -> bool:
+    return bool(request.client) and request.client.host in LOOPBACK
+
+
+def _only_pc(request) -> None:
+    if not _is_local(request):
+        raise HTTPException(403, "Essa ação só pode ser feita no PC.")
+
+
+@app.middleware("http")
+async def _seguranca(request, call_next):
+    """- No PC (127.0.0.1): só aceita o endereço do próprio app (bloqueia "DNS rebinding").
+    - Pela rede (celular): exige o código do QR code; o celular guarda um cookie.
+    - Pedidos que mudam algo só valem vindos da própria tela do app (bloqueia sites maliciosos)."""
+    from fastapi.responses import HTMLResponse, RedirectResponse
+    host = (request.headers.get("host") or "").lower()
+    local = _is_local(request)
+    if local and host.split(":")[0] not in ("127.0.0.1", "localhost") and not host.endswith(f":{remoto.PORT}"):
+        return HTMLResponse("Endereço não permitido.", status_code=403)
+    if not local:
+        t = request.query_params.get("t")
+        if remoto.token_ok(t):  # chegou pelo QR code: guarda o cookie e limpa o endereço
+            resp = RedirectResponse(request.url.path or "/", status_code=303)
+            resp.set_cookie("cp_t", t, max_age=400 * 24 * 3600, httponly=True, samesite="strict")
+            return resp
+        if not remoto.token_ok(request.cookies.get("cp_t")):
+            return HTMLResponse(
+                "<meta name=viewport content='width=device-width,initial-scale=1'>"
+                "<body style='font-family:system-ui;background:#0E1A1B;color:#E9F2EF;padding:32px;text-align:center'>"
+                "<h2>CortesPro</h2><p>Pra usar pelo celular, abra o CortesPro no PC, clique em "
+                "<b>Usar no celular</b> e escaneie o QR code.</p></body>", status_code=401)
+    origin = request.headers.get("origin")
+    if request.method not in ("GET", "HEAD", "OPTIONS") and origin:
+        if origin.split("://", 1)[-1].lower() != host:
+            return HTMLResponse("Origem não permitida.", status_code=403)
+    return await call_next(request)
 STATIC = Path(__file__).parent / "static"
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 VIDEO_EXT = {".mp4", ".mkv", ".mov", ".webm", ".flv", ".ts", ".m4v"}
@@ -62,10 +104,10 @@ def index():
 
 
 @app.get("/api/status")
-def status():
+def status(request: Request):
     base = config.base_dir()
     du = shutil.disk_usage(base)
-    return {"version": __version__, "base_dir": str(base), "free_gb": round(du.free / 1e9, 1), "total_gb": round(du.total / 1e9, 1),
+    return {"version": __version__, "remote_client": not _is_local(request), "base_dir": str(base), "free_gb": round(du.free / 1e9, 1), "total_gb": round(du.total / 1e9, 1),
             "encoder": config.video_encoder(), "whisper_model": config.load()["whisper_model"]}
 
 
@@ -75,7 +117,8 @@ class SettingsIn(BaseModel):
 
 
 @app.post("/api/settings")
-def settings(s: SettingsIn):
+def settings(request: Request, s: SettingsIn):
+    _only_pc(request)
     cfg = config.load()
     if s.base_dir:
         Path(s.base_dir).mkdir(parents=True, exist_ok=True)
@@ -102,11 +145,11 @@ def files():
 
 
 @app.get("/media")
-def media(path: str):
+def media(path: str, download: bool = False):
     p = _check_inside(Path(path))
     if not p.exists():
         raise HTTPException(404)
-    return FileResponse(p)
+    return FileResponse(p, filename=p.name if download else None)
 
 
 @app.post("/api/upload")
@@ -124,8 +167,7 @@ async def upload(file: UploadFile = File(...), chat_for: str | None = None):
     return {"path": str(dst)}
 
 
-@app.post("/api/open-folder")
-def open_folder(which: str = "cuts"):
+def _open_folder(which: str = "cuts") -> None:
     p = {"cuts": config.cuts_dir(), "downloads": config.downloads_dir(),
          "exports": config.base_dir() / "Exportados"}.get(which, config.cuts_dir())
     p.mkdir(exist_ok=True)
@@ -135,6 +177,12 @@ def open_folder(which: str = "cuts"):
         subprocess.Popen(["open", p])
     else:
         subprocess.Popen(["xdg-open", p])
+
+
+@app.post("/api/open-folder")
+def open_folder(request: Request, which: str = "cuts"):
+    _only_pc(request)
+    _open_folder(which)
     return {"ok": True}
 
 
@@ -438,7 +486,8 @@ def update_check():
 
 
 @app.post("/api/update/install")
-def update_install():
+def update_install(request: Request):
+    _only_pc(request)
     def work(progress):
         path = update.download_and_install(progress)
         if sys.platform == "win32":
@@ -453,7 +502,8 @@ def prefs_get():
 
 
 @app.post("/api/prefs")
-def prefs_set(data: dict):
+def prefs_set(request: Request, data: dict):
+    _only_pc(request)
     cfg = config.load()
     if data.get("open_in") in janela.MODES:
         cfg["open_in"] = data["open_in"]
@@ -461,8 +511,38 @@ def prefs_set(data: dict):
     return prefs_get()
 
 
+# ---------- usar no celular ----------
+@app.get("/api/remote")
+def remote_get(request: Request):
+    if not _is_local(request):
+        raise HTTPException(403, "Só dá pra configurar pelo PC.")
+    st = remoto.settings()
+    u = remoto.url()
+    return {"enabled": st["enabled"], "running": remoto.running(), "url": u,
+            "qr": remoto.qr_svg(u) if (u and st["enabled"]) else None, "ip": remoto.lan_ip()}
+
+
+@app.post("/api/remote")
+def remote_set(request: Request, data: dict):
+    if not _is_local(request):
+        raise HTTPException(403, "Só dá pra configurar pelo PC.")
+    if data.get("new_token"):
+        remoto.new_token()
+    if "enabled" in data:
+        remoto.set_enabled(app, bool(data["enabled"]))
+    return remote_get(request)
+
+
+@app.get("/sw.js")
+def service_worker():
+    """Service worker na raiz (precisa estar em "/" pra cuidar do app todo)."""
+    return FileResponse(STATIC / "sw.js", media_type="application/javascript",
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+
 @app.post("/api/quit")
-def api_quit():
+def api_quit(request: Request):
+    _only_pc(request)
     """Botão "Fechar CortesPro": encerra gravações com segurança e sai."""
     threading.Thread(target=_quit, daemon=True).start()
     return {"ok": True}
@@ -532,7 +612,7 @@ def _tray(port: int, server) -> bool:
 
     menu = pystray.Menu(
         pystray.MenuItem("Abrir CortesPro", lambda i, _: janela.open_ui(url), default=True),
-        pystray.MenuItem("Pasta de cortes", lambda i, _: open_folder("cuts")),
+        pystray.MenuItem("Pasta de cortes", lambda i, _: _open_folder("cuts")),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Fechar CortesPro", sair),
     )

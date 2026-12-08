@@ -1,9 +1,9 @@
 # Publica uma versão nova do CortesPro nos Releases, sozinho.
 #
-# Como usar:
-#   1. Mude a versão em core/__init__.py (ex: "1.2.0") e, se quiser, escreva as novidades em
-#      instalador/notas/1.2.0.md
-#   2. Aba "Actions" > "Publicar versão" > "Run workflow"
+# Como usar: mude a versão em core/__init__.py (ex: "1.3.0"), escreva as novidades em
+# instalador/notas/1.3.0.md e envie pro main. O robô dispara SOZINHO quando a versão muda.
+# (Também dá pra disparar na mão: aba "Actions" > "Publicar versão" > "Run workflow".)
+# Se aquela versão já estiver publicada, ele só avisa e não faz nada.
 # Em ~10 minutos o Release vX.Y.Z aparece com o instalador e a atualização assinada, e o link
 # .../releases/latest/download/CortesPro-Setup.exe passa a entregar a versão nova.
 #
@@ -13,6 +13,9 @@
 name: Publicar versão
 
 on:
+  push:
+    branches: [main]
+    paths: ["core/__init__.py"]
   workflow_dispatch:
 
 permissions:
@@ -34,33 +37,40 @@ jobs:
         run: |
           V=$(python3 -c "import re;print(re.search(r'\"(.+)\"',open('core/__init__.py').read())[1])")
           echo "versao=$V" >> "$GITHUB_OUTPUT"
-          echo "Versão: $V"
           if gh release view "v$V" >/dev/null 2>&1; then
-            echo "::error::A versão $V já foi publicada. Aumente a versão em core/__init__.py antes de publicar de novo."
-            exit 1
+            echo "::notice::A versão $V já está publicada. Nada a fazer (pra publicar de novo, aumente a versão em core/__init__.py)."
+            echo "publicar=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Versão nova: $V"
+            echo "publicar=true" >> "$GITHUB_OUTPUT"
           fi
         env:
           GH_TOKEN: ${{ github.token }}
 
       - uses: actions/setup-python@v5
+        if: steps.versao.outputs.publicar == 'true'
         with:
           python-version: "3.12"
 
       - name: Ferramentas de build
+        if: steps.versao.outputs.publicar == 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q nsis unzip
           python -m pip install -q uv pefile cryptography
 
       - name: Conferir a chave de assinatura
+        if: steps.versao.outputs.publicar == 'true'
         run: python ferramentas/preparar_chave.py "$RUNNER_TEMP/chave.pem"
         env:
           CHAVE: ${{ secrets.CORTESPRO_CHAVE_PRIVADA }}
 
       - name: Gerar o instalador (Windows)
+        if: steps.versao.outputs.publicar == 'true'
         run: bash instalador/gerar_instalador.sh
 
       - name: Assinar a atualização
+        if: steps.versao.outputs.publicar == 'true'
         run: |
           V=${{ steps.versao.outputs.versao }}
           mkdir -p publicar
@@ -83,6 +93,7 @@ jobs:
           PY
 
       - name: Publicar o Release
+        if: steps.versao.outputs.publicar == 'true'
         run: |
           V=${{ steps.versao.outputs.versao }}
           NOTAS="instalador/notas/$V.md"

@@ -89,12 +89,12 @@ O robô **Publicar versão** (GitHub Actions) gera o instalador, assina a atuali
 
 **A cada versão:**
 
-1. Mude a versão em `core/__init__.py` (ex: `"1.2.0"`).
-2. Opcional: escreva as novidades em `instalador/notas/1.2.0.md`. A primeira linha que começa com `- ` vira o aviso de atualização dentro do app.
-3. Vá na aba **Actions → Publicar versão → Run workflow**.
-4. Em uns 10 minutos o Release sai com o `CortesPro-Setup.exe`, o `atualizacao.json` e o `atualizacao.json.sig`. O link `.../releases/latest/download/CortesPro-Setup.exe` já passa a entregar a versão nova, e os apps instalados recebem o aviso.
+1. Mude a versão em `core/__init__.py` (ex: `"1.4.0"`).
+2. Escreva as novidades em `instalador/notas/1.4.0.md`. A primeira linha que começa com `- ` vira o aviso de atualização dentro do app.
+3. Envie pro `main`. **O robô dispara sozinho** quando a versão muda. Também dá pra disparar na mão em **Actions → Publicar versão → Run workflow**.
+4. Em uns 10 minutos o Release sai com o `CortesPro-Setup.exe`, o `atualizacao.json` e o `atualizacao.json.sig`. O link `.../releases/latest/download/CortesPro-Setup.exe` já entrega a versão nova, e os apps instalados recebem o aviso.
 
-Se a versão já tiver sido publicada, o robô para e pede pra você aumentar o número.
+Se a versão já tiver sido publicada, o robô só avisa e não faz nada.
 
 ## Publicar uma atualização (manual)
 
