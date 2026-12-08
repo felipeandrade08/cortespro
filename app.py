@@ -10,6 +10,11 @@ if sys.platform == "win32":
     class _NoWindowPopen(_sp.Popen):
         def __init__(self, *a, **k):
             k["creationflags"] = k.get("creationflags", 0) | 0x08000000  # CREATE_NO_WINDOW
+            # Saída de texto sempre em UTF-8: no Windows o padrão é cp1252, e um nome de arquivo com acento
+            # (ex.: "INCRÍVEL") quebrava a leitura e devolvia None em vez do texto.
+            if (k.get("text") or k.get("universal_newlines")) and not k.get("encoding"):
+                k["encoding"] = "utf-8"
+                k.setdefault("errors", "replace")
             super().__init__(*a, **k)
 
     _sp.Popen = _NoWindowPopen

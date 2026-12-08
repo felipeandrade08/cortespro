@@ -174,9 +174,11 @@ def encoder_args(quality: str = "alta") -> list[str]:
 def probe(path: str | Path) -> dict:
     out = subprocess.run(
         [ffprobe_bin(), "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(path)],
-        capture_output=True, text=True, check=True,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
     ).stdout
-    data = json.loads(out)
+    data = json.loads(out or "{}")
+    if not data.get("streams"):
+        raise RuntimeError(f"Não deu pra ler o vídeo {Path(path).name} (arquivo vazio ou corrompido).")
     v = next((s for s in data["streams"] if s["codec_type"] == "video"), None)
     a = next((s for s in data["streams"] if s["codec_type"] == "audio"), None)
     return {

@@ -332,7 +332,7 @@ def preview_png(style: dict | None, src: str | Path | None = None, at: float | N
     out = tmp / f"{name}.png"
     r = subprocess.run([config.ffmpeg_bin(), "-y", "-v", "error", *inputs, "-filter_complex", graph, "-map", "[v]",
                         "-ss", f"{t_show:.2f}", "-frames:v", "1", str(out)],
-                       cwd=tmp, capture_output=True, text=True)
+                       cwd=tmp, capture_output=True, text=True, encoding="utf-8", errors="replace")
     (tmp / f"{name}.ass").unlink(missing_ok=True)
     if r.returncode != 0 or not out.exists():
         raise RuntimeError(r.stderr[-600:])
