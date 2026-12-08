@@ -114,7 +114,7 @@ try:
     ok(not r["discord"]["connected"], "desconecta")
 
     # erro na rede nunca derruba o corte
-    srv.shutdown()
+    srv.shutdown(); srv.server_close()
     notify.set_option("ntfy", enabled=True)
     ok(notify.clip_ready(clip) is False, "servidor fora do ar não quebra nada")
     print("AVISOS OK ✅")

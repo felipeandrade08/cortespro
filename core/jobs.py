@@ -31,9 +31,14 @@ def submit(kind: str, label: str, fn: Callable[..., Any], *args, **kwargs) -> st
             job["status"] = "concluído"
             job["progress"] = 100.0
         except Exception as e:
+            from . import diagnostico
+            info = diagnostico.record(label, e)
             job["status"] = "erro"
-            job["error"] = str(e)
-            job["message"] = str(e).splitlines()[0][:200] if str(e) else "Erro"
+            job["error"] = info["message"]
+            job["hint"] = info["hint"]
+            job["raw"] = info["raw"]
+            job["message"] = info["message"]
+            print(f"[erro] {kind}: {label}", flush=True)
             traceback.print_exc()
 
     _pool.submit(run)

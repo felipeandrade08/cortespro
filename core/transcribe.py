@@ -74,6 +74,8 @@ def _engine(wav: Path, a: float = 0.0, b: float | None = None) -> list[dict]:
         if not any(k in str(e).lower() for k in ("cuda", "cublas", "cudnn")):
             raise
         from faster_whisper import WhisperModel
+        from . import hardware
+        hardware.gpu_failed()
         subtitles._MODEL = WhisperModel(config.load()["whisper_model"], device="cpu", compute_type="int8")
         segs = run()
     out = []

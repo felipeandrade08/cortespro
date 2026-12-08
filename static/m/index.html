@@ -100,6 +100,8 @@ select{width:100%;background:rgba(6,13,14,.7);border:1px solid var(--line);borde
 .avs{border-top:1px solid var(--line);padding:4px 0}.avs:first-child{margin-top:10px}.avs summary{display:flex;justify-content:space-between;align-items:center;padding:12px 0;cursor:pointer;list-style:none}
 .avs summary::-webkit-details-marker,.avs summary::marker{display:none;content:''}.avs summary b{flex:1;text-align:left}.avs summary::before{content:none!important}.avs summary{margin-top:0;font-size:15px;color:var(--txt)}.avs summary b::before{content:'▸ ';color:var(--mut)}.avs[open] summary b::before{content:'▾ '}
 .steps{padding-left:20px;margin:8px 0;color:var(--txt);font-size:14px}.steps li{margin:4px 0}.steps a{color:var(--hl)}
+.jhint{font-size:13px;color:var(--txt);margin-top:6px}.jhint a{color:var(--hl)}
+.errc{border:1px solid rgba(255,120,100,.35);background:rgba(255,120,100,.07);border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:14px}
 </style>
 </head>
 <body>
@@ -169,6 +171,10 @@ select{width:100%;background:rgba(6,13,14,.7);border:1px solid var(--line);borde
       <span class="lbl">Legenda de qual rede vai no aviso</span><select id="avnet"></select>
       <div id="avbox"></div></div>
     <div class="card"><h2>YouTube</h2><div id="ytbox" class="muted">…</div></div>
+    <div class="card" id="supcard"><h2>Seu PC e suporte</h2><div id="hwm" class="muted">…</div>
+      <span class="lbl">Deu algum erro?</span><div id="errm"></div>
+      <div class="muted">O relatório junta a versão, o PC e o fim do log, sem senhas nem tokens.</div>
+      <div class="row2" style="margin-top:10px"><button class="btn pri" onclick="supCopy()">Copiar relatório</button><button class="btn" onclick="supIssue()">Abrir no GitHub</button></div></div>
     <div class="card"><h2>Instalar no celular</h2>
       <div class="muted">No menu do navegador, toque em <b>Adicionar à tela inicial</b> (Android: ⋮ · iPhone: botão Compartilhar). O CortesPro vira um app com ícone próprio.</div>
       <button class="btn full" id="installbtn" style="display:none">Instalar app</button></div>
@@ -192,7 +198,7 @@ select{width:100%;background:rgba(6,13,14,.7);border:1px solid var(--line);borde
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 async function api(u,b){const r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});
-  if(!r.ok){let m='Erro';try{m=(await r.json()).detail||m}catch{};toast(m);throw new Error(m)}return r.json();}
+  if(!r.ok){let m='Erro';try{const j=await r.json();m=typeof j.detail==='string'?j.detail:Array.isArray(j.detail)?'Algum campo está faltando ou inválido.':m;}catch{};toast(m);throw new Error(m)}return r.json();}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
 const pick=g=>{const c=$(`[data-g=${g}] .on`);return c?c.dataset.v:''};
 $$('.chips').forEach(g=>g.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;g.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');
@@ -219,7 +225,7 @@ async function go(){const url=$('#url').value.trim();if(!/^https?:\/\//.test(url
     watching.add(r.job);$('#url').value='';toast('Começou! Acompanhe na fila.');pollJobs();}finally{$('#gobtn').disabled=false;}}
 const KIND={download:'Download',analyze:'Análise',render:'Corte',auto:'Automático'};
 async function pollJobs(){try{const js=await api('/api/jobs');const act=js.filter(j=>j.status==='rodando'||j.status==='na fila'||watching.has(j.id)).slice(0,6);
-  $('#jobs').innerHTML=act.length?act.map(j=>`<div class="job ${j.status}"><b>${KIND[j.kind]||''}: ${esc(j.label)}</b><div class="bar"><i style="width:${j.progress}%"></i></div><div class="muted">${esc(j.error?j.error.slice(0,160):j.message)}</div></div>`).join(''):'<div class="muted">Nada rodando.</div>';
+  $('#jobs').innerHTML=act.length?act.map(j=>`<div class="job ${j.status}"><b>${KIND[j.kind]||''}: ${esc(j.label)}</b><div class="bar"><i style="width:${j.progress}%"></i></div><div class="muted">${esc(j.error?j.error.slice(0,160):j.message)}</div>${j.status==='erro'&&j.hint?`<div class="jhint">${esc(j.hint)} <a href="#" onclick="show('ajustes');setTimeout(()=>$('#supcard').scrollIntoView(),300);return false">Relatório</a></div>`:''}</div>`).join(''):'<div class="muted">Nada rodando.</div>';
   for(const j of js)if(watching.has(j.id)&&(j.status==='concluído'||j.status==='erro')){watching.delete(j.id);if(j.status==='concluído'){toast('Cortes prontos!');loadNews();}}
   setPc(true);}catch{setPc(false)} setTimeout(pollJobs,watching.size?1500:4000);}
 function setPc(on){$('#pc').classList.toggle('off',!on);$('#pc span').textContent=on?'PC conectado':'PC offline';}
@@ -301,7 +307,14 @@ async function loadPresets(){const b=await api('/api/brand');const opts=b.preset
   $('#preset').innerHTML=opts;$('#preset2').innerHTML=opts;$('#tags').value=b.hashtags_fixas||'';}
 $('#preset2').onchange=async e=>{await api('/api/brand/preset',{action:'activate',name:e.target.value});loadPresets();toast('Modelo ativo trocado');};
 async function saveTags(){await api('/api/brand',{hashtags_fixas:$('#tags').value});toast('Salvo');}
-async function loadAjustes(){loadPresets();loadAvisos();
+let supRep=null;
+async function loadSup(){try{const [h,r]=await Promise.all([api('/api/hardware'),api('/api/relatorio')]);supRep=r;const hw=h.hw,rec=h.rec;
+  $('#hwm').innerHTML=`PC ${esc(rec.tier)}: ${hw.cores} núcleos, ${hw.ram_gb||'?'} GB de memória, ${esc(hw.gpu||'sem placa de vídeo')}.<br>Legendas: <b>${esc(rec.whisper_label)}</b> · render: <b>${esc(rec.encoder_name)}</b>.`+
+    (h.current.whisper_model!==rec.whisper_model?`<br>Dá pra usar a configuração recomendada pra esse PC: ajuste em <b>Seu PC e suporte</b> no CortesPro do PC.`:'');
+  $('#errm').innerHTML=r.errors.length?r.errors.slice().reverse().map(e=>`<div class="errc"><b>${esc(e.message)}</b><div class="muted">${esc(e.when)} · ${esc(e.hint)}</div></div>`).join(''):'<div class="muted">Nenhum erro desde que o CortesPro abriu.</div>';}catch{}}
+async function supCopy(){if(!supRep)await loadSup();await copy(supRep.text);toast('Relatório copiado');}
+async function supIssue(){if(!supRep)await loadSup();await copy(supRep.text);window.open(supRep.issue_url,'_blank');}
+async function loadAjustes(){loadPresets();loadAvisos();loadSup();
   try{const y=await api('/api/youtube');$('#ytbox').innerHTML=y.connected?`✅ Conectado${y.channel?': '+esc(y.channel):''}. Poste pelo botão Postar de cada corte.`:'Pra postar no YouTube sozinho, conecte no CortesPro do PC (Legenda e Marca → Redes sociais).';}catch{}}
 const NTFY_AND='https://play.google.com/store/apps/details?id=io.heckel.ntfy',NTFY_IOS='https://apps.apple.com/app/ntfy/id1625396347';
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);

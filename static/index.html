@@ -110,6 +110,11 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
 .groups .g{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center}.groups .g span{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
 @media (max-width:900px){.stylegrid,.rvgrid{grid-template-columns:1fr}}
 .muted{color:var(--mut);font-size:13px}.hide{display:none!important}
+.job .hint{font-size:13px;color:var(--txt);margin-top:6px}.job .hint a{color:var(--hl)}
+.hwgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hwgrid div{background:rgba(9,18,19,.6);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px}
+.hwgrid span{display:block;font-size:12px;color:var(--mut)}.hwgrid b{color:var(--txt);font-size:14px}
+.errcard{border:1px solid rgba(255,120,100,.35);background:rgba(255,120,100,.07);border-radius:var(--r-md);padding:10px 12px;margin:8px 0;color:var(--txt);font-size:13.5px}
+.errcard b{display:block}.errcard .muted{display:block;margin:2px 0 6px}
 .toggles{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.toggles .chk{margin-top:8px}
 .netgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.avs{border-top:1px solid var(--line);padding:8px 0;margin-top:8px}.avs summary{cursor:pointer;padding:4px 0}.netgrid h3{font-size:15px;margin:0 0 8px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.kpi{background:rgba(19,35,37,.86);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px}
@@ -199,6 +204,7 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
   <div class="muted vers"><span id="vers"></span> · <a href="#" onclick="checkUpdate();return false">Verificar atualizações</a></div>
   <div class="pconly openin" role="group" aria-label="Abrir o CortesPro em"><span class="muted">Abrir em</span><button data-open="janela" onclick="setOpen('janela')" title="Janela própria, sem barra de endereço (recomendado)">Janela</button><button data-open="navegador" onclick="setOpen('navegador')" title="No seu navegador padrão">Navegador</button></div>
   <div class="langsw notr" role="group" aria-label="Idioma / Language"><button data-lang="pt" onclick="setLang('pt')">PT</button><button data-lang="en" onclick="setLang('en')">EN</button></div>
+  <button class="phone pconly" onclick="openSup()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Seu PC e suporte</button>
   <button class="phone pconly" onclick="openPhone()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>Usar no celular</button>
   <button class="quit pconly" onclick="quitApp()">Fechar CortesPro</button>
   </div>
@@ -415,6 +421,18 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
   </section>
 
   <!-- REDES (fica dentro da aba Legenda e Marca) -->
+  <!-- SEU PC E SUPORTE -->
+  <div id="supbox" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="suptitle">
+    <div class="modalbox narrow">
+      <div class="mhead"><h2 id="suptitle">Seu PC e suporte</h2><button onclick="$('#supbox').classList.add('hide')">Fechar</button></div>
+      <div id="hwbody" class="muted" style="margin-top:12px">Detectando o PC…</div>
+      <h3 style="margin:22px 0 6px;font-size:15px">Deu algum erro?</h3>
+      <p class="muted">O relatório junta a versão, o PC e o fim do log, sem senhas nem tokens. Copie e mande pro suporte, ou abra um aviso no GitHub (o relatório já vai copiado, é só colar).</p>
+      <div id="superrs"></div>
+      <div class="row" style="margin-top:10px"><button class="pri" onclick="supCopy()">Copiar relatório</button><button onclick="supIssue()">Abrir aviso no GitHub</button><button onclick="openFolder('logs')">Pasta de logs</button></div>
+    </div>
+  </div>
+
   <!-- CELULAR -->
   <div id="phonebox" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="phtitle">
     <div class="modalbox narrow">
@@ -488,7 +506,8 @@ $$('.pills').forEach(g=>g.onclick=e=>{const p=e.target.closest('.pill');if(!p)re
 const pick=g=>$(`[data-group=${g}] .on`).dataset.v;
 
 async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
-  if(!r.ok){const t=await r.text();alert('Erro: '+t);throw t}return r.json();}
+  if(!r.ok){const t=await r.text();let m=t,h='';try{const j=JSON.parse(t);m=typeof j.detail==='string'?j.detail:Array.isArray(j.detail)?'Algum campo está faltando ou inválido.':t;h=j.hint||'';}catch{}
+    alert(m+(h?'\n\n'+h:''));throw new Error(m)}return r.json();}
 const fmt=s=>{s=Math.max(0,+s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=(s%60).toFixed(0).padStart(2,'0');return (h?h+':'+String(m).padStart(2,'0'):m)+':'+x};
 const parse=t=>t.split(':').reduce((a,v)=>a*60+(+v),0);
 
@@ -498,7 +517,8 @@ async function checkUpdate(){updUI(await api('/api/update/check',{}),true);}
 async function installUpdate(){if(!confirm('Baixar e instalar a atualização agora? O CortesPro vai fechar e o instalador vai abrir.'))return;
   const r=await api('/api/update/install',{});watching.add(r.job);$('#updbar').classList.add('hide');}
 async function status(){const s=await api('/api/status');document.body.classList.toggle('remote',!!s.remote_client);$('#vers').textContent='v'+s.version;$('#disk').textContent=`${s.free_gb} GB livres · ${s.base_dir}`;
-  $('#enc').textContent=s.encoder==='h264_nvenc'?'Render na GPU NVIDIA':'Render na CPU';}
+  $('#enc').textContent='Render: '+({h264_nvenc:'placa NVIDIA',h264_amf:'placa AMD',h264_qsv:'placa Intel'}[s.encoder]||'processador');
+  if(!status.done&&s.quality_default){status.done=1;$$('[data-group=quality] .pill').forEach(p=>p.classList.toggle('on',p.dataset.v===s.quality_default));}}
 async function paste(){try{$('#url').value=await navigator.clipboard.readText()}catch{}}
 async function doDownload(){const url=$('#url').value.trim();if(!url)return;
   const r=await api('/api/download',{url,mode:pick('mode'),max_height:pick('res')?+pick('res'):null,with_chat:!!pick('vodchat')});watching.add(r.job);$('#url').value='';}
@@ -684,9 +704,25 @@ $('#logoup').onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=
   brand=await r.json();e.target.value='';logoUI();};
 async function removeLogo(){brand=await api('/api/brand',{preset:brand.name,logo:null});logoUI();}
 
+// ---------- seu PC e suporte ----------
+let supRep=null;
+async function openSup(){$('#supbox').classList.remove('hide');supRep=null;
+  const [h,r]=await Promise.all([api('/api/hardware'),api('/api/relatorio')]);supRep=r;const hw=h.hw,rec=h.rec,cur=h.current;
+  const same=cur.whisper_model===rec.whisper_model&&cur.quality===rec.quality;
+  $('#hwbody').innerHTML=`<div class="hwgrid"><div><span>Processador</span><b>${hw.cores} núcleos</b></div><div><span>Memória</span><b>${hw.ram_gb||'?'} GB</b></div>
+    <div><span>Placa de vídeo</span><b>${esc(hw.gpu||'nenhuma')}${hw.vram_gb?` · ${hw.vram_gb} GB`:''}</b></div><div><span>Nível</span><b>PC ${esc(rec.tier)}</b></div></div>
+    <h3 style="margin:18px 0 6px;font-size:15px;color:var(--txt)">Configuração recomendada</h3>
+    <div class="trow"><span>Legendas (Whisper)</span><b>${esc(rec.whisper_label)}</b></div><div class="trow"><span>Render</span><b>${esc(rec.encoder_name)} · qualidade ${{maxima:'máxima',alta:'alta',rapida:'rápida'}[rec.quality]}</b></div>
+    <div class="trow"><span>IA que escolhe os momentos</span><b>${rec.ollama_model?esc(rec.ollama_model):'desligada (pouca memória)'}</b></div>
+    <ul style="padding-left:18px;margin:10px 0">${rec.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+    ${same?'<p>✅ O CortesPro já está usando a configuração recomendada.</p>':`<button class="pri" onclick="api('/api/hardware/aplicar',{}).then(()=>{status.done=0;status();openSup()})">Usar a recomendada</button>`}`;
+  $('#superrs').innerHTML=r.errors.length?r.errors.slice().reverse().map(e=>`<div class="errcard"><b>${esc(e.message)}</b><span class="muted">${esc(e.when)} · ${esc(e.label)}</span><div>${esc(e.hint)}</div></div>`).join(''):'<p class="muted">Nenhum erro desde que o CortesPro abriu. 🎉</p>';}
+async function supCopy(){if(!supRep)supRep=await api('/api/relatorio');try{await navigator.clipboard.writeText(supRep.text);alert('Relatório copiado. Cole na mensagem pro suporte.');}catch{alert('Não deu pra copiar. Use a Pasta de logs e mande o arquivo cortespro.log.');}}
+async function supIssue(){if(!supRep)supRep=await api('/api/relatorio');try{await navigator.clipboard.writeText(supRep.text);}catch{}window.open(supRep.issue_url,'_blank');}
+
 async function poll(){try{const js=await api('/api/jobs');
   $('#jobs').innerHTML=js.length?js.slice(0,12).map(j=>`<div class="job ${j.status}"><div class="top"><b>${{download:'Download',analyze:'Análise',render:'Corte',auto:'Auto-corte'}[j.kind]}: ${esc(j.label)}</b><span>${j.status}</span></div>
-    <div class="bar"><i style="width:${j.progress}%"></i></div><div class="msg">${j.error?j.error.slice(0,300):j.message}</div></div>`).join(''):'<span class="muted">Nada rodando.</span>';
+    <div class="bar"><i style="width:${j.progress}%"></i></div><div class="msg">${esc(j.error?j.error.slice(0,300):j.message)}</div>${j.status==='erro'?`<div class="hint">${esc(j.hint||'')} <a href="#" onclick="openSup();return false">Relatório de erro</a></div>`:''}</div>`).join(''):'<span class="muted">Nada rodando.</span>';
   for(const j of js){if(watching.has(j.id)&&(j.status==='concluído'||j.status==='erro')){watching.delete(j.id);
     if(j.kind==='download'&&j.status==='concluído'){loadSources();status();}if(j.kind==='render')loadFiles();}}
   }catch{} setTimeout(poll,watching.size?700:2500);}

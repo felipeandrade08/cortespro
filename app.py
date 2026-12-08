@@ -35,14 +35,22 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core import __version__, automatico, chat, config, janela, marca, notify, painel, remoto, social, youtube, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
+from core import __version__, automatico, diagnostico, hardware, chat, config, janela, marca, notify, painel, remoto, social, youtube, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
 
 config.ensure_ffmpeg_on_path()
+
+def _auto_hw():
+    try:
+        hardware.auto_first_run()
+    except Exception as e:
+        print(f"[hardware] não deu pra detectar o PC: {e}", flush=True)
+
 
 @asynccontextmanager
 async def _lifespan(_app):
     monitor.start()
     update.check_in_background()
+    threading.Thread(target=_auto_hw, daemon=True).start()
     if remoto.settings()["enabled"]:
         remoto.start(_app)
     yield
@@ -50,6 +58,16 @@ async def _lifespan(_app):
 
 
 app = FastAPI(title="CortesPro", lifespan=_lifespan)
+
+
+@app.exception_handler(Exception)
+async def _erro_inesperado(request, exc):
+    """Qualquer erro não previsto vira mensagem clara (e fica guardado pro relatório)."""
+    from fastapi.responses import JSONResponse
+    import traceback as _tb
+    info = diagnostico.record(f"{request.method} {request.url.path}", exc)
+    _tb.print_exception(type(exc), exc, exc.__traceback__)
+    return JSONResponse({"detail": info["message"], "hint": info["hint"]}, status_code=500)
 LOOPBACK = {"127.0.0.1", "::1"}
 MAIN_PORT = int(os.environ.get("CORTESPRO_PORT", 8765))
 
@@ -126,7 +144,8 @@ def status(request: Request):
     base = config.base_dir()
     du = shutil.disk_usage(base)
     return {"version": __version__, "remote_client": not _is_local(request), "base_dir": str(base), "free_gb": round(du.free / 1e9, 1), "total_gb": round(du.total / 1e9, 1),
-            "encoder": config.video_encoder(), "whisper_model": config.load()["whisper_model"]}
+            "encoder": config.video_encoder(), "whisper_model": config.load()["whisper_model"],
+            "quality_default": config.load().get("quality_default")}
 
 
 class SettingsIn(BaseModel):
@@ -186,7 +205,7 @@ async def upload(file: UploadFile = File(...), chat_for: str | None = None):
 
 
 def _open_folder(which: str = "cuts") -> None:
-    p = {"cuts": config.cuts_dir(), "downloads": config.downloads_dir(),
+    p = {"cuts": config.cuts_dir(), "downloads": config.downloads_dir(), "logs": diagnostico.log_file().parent,
          "exports": config.base_dir() / "Exportados"}.get(which, config.cuts_dir())
     p.mkdir(exist_ok=True)
     if sys.platform.startswith("win"):
@@ -594,6 +613,25 @@ def tg_send(data: dict):
     return {"job": jobs.submit("download", f"Aviso: {c.name}", lambda progress: notify.clip_ready(c))}
 
 
+# ---------- suporte: relatório de erro + seu PC ----------
+@app.get("/api/relatorio")
+def relatorio():
+    return {"text": diagnostico.report(), "issue_url": diagnostico.issue_url(),
+            "errors": [{k: v for k, v in x.items() if k != "trace"} for x in list(diagnostico.RECENT)[-5:]]}
+
+
+@app.get("/api/hardware")
+def hardware_get():
+    return hardware.summary()
+
+
+@app.post("/api/hardware/aplicar")
+def hardware_apply(request: Request):
+    _only_pc(request)
+    rec = hardware.apply()
+    return {**hardware.summary(), "applied": rec}
+
+
 # ---------- avisos (ntfy / Discord / Telegram) ----------
 @app.get("/api/avisos")
 def avisos_get():
@@ -851,7 +889,10 @@ def _redirect_logs() -> None:
     if sys.stdout is None or sys.stderr is None or os.environ.get("CORTESPRO_LOG"):
         logs = config.user_data_dir() / "logs"
         logs.mkdir(exist_ok=True)
-        f = open(logs / "cortespro.log", "a", encoding="utf-8", buffering=1)
+        log = logs / "cortespro.log"
+        if log.exists() and log.stat().st_size > 5_000_000:  # não deixa o log crescer pra sempre
+            log.replace(logs / "cortespro.old.log")
+        f = open(log, "a", encoding="utf-8", buffering=1)
         sys.stdout = sys.stderr = f
 
 

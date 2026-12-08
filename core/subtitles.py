@@ -16,11 +16,8 @@ def _model():
     name = config.load()["whisper_model"]
     if _MODEL is None or _MODEL_NAME != name:
         from faster_whisper import WhisperModel
-        try:
-            import ctranslate2
-            gpu = ctranslate2.get_cuda_device_count() > 0
-        except Exception:
-            gpu = False
+        from . import hardware
+        gpu = hardware.cuda_ok()
         _MODEL = WhisperModel(name, device="cuda" if gpu else "cpu",
                               compute_type="float16" if gpu else "int8")
         _MODEL_NAME = name
@@ -40,6 +37,8 @@ def transcribe_words(path: str | Path, start: float, end: float) -> list[dict]:
                 raise
             global _MODEL
             from faster_whisper import WhisperModel
+            from . import hardware
+            hardware.gpu_failed()
             _MODEL = WhisperModel(config.load()["whisper_model"], device="cpu", compute_type="int8")
             return _run(wav)
     finally:
