@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CortesPro Mobile</title>
+<link rel="manifest" href="/static/m/manifest.webmanifest">
+<link rel="icon" href="/static/brand/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#0E1A1B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CortesPro">
+<meta name="google" content="notranslate">
+<style>
+@font-face{font-family:"Bricolage";src:url(/static/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%}
+:root{--ink:#0E1A1B;--surf:#132325;--surf2:#18302F;--line:#24403F;--line2:#2F5250;--txt:#E9F2EF;--mut:#8CA7A2;--hl:#F2E34B;--hl-ink:#14200F;--rec:#FF6A55;--ok:#59E0A8;
+  --safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ink);color:var(--txt);font:15px/1.45 "Bricolage",system-ui,sans-serif;font-variation-settings:"opsz" 14;overscroll-behavior-y:none}
+h1,h2,h3{font-stretch:85%;font-weight:750;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t)) 16px 10px;background:rgba(14,26,27,.96);border-bottom:1px solid var(--line)}
+.top img{height:28px}.top .grow{flex:1}
+.pc{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}.pc i{width:8px;height:8px;border-radius:50%;background:var(--ok)}.pc.off i{background:var(--rec)}
+main{padding:14px 14px calc(88px + var(--safe-b))}
+.screen{display:none}.screen.on{display:block}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.card h2{font-size:18px;margin-bottom:10px}
+.muted{color:var(--mut);font-size:13px}
+.big{display:flex;gap:8px}
+.big input{flex:1;min-width:0;background:rgba(6,13,14,.7);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px}
+.big input:focus{border-color:var(--hl);outline:none}
+.btn{border:1px solid var(--line2);background:transparent;border-radius:12px;padding:13px 16px;font-weight:650;min-height:48px;color:var(--txt)}
+a.btn{color:var(--txt)}a.btn.pri{color:var(--hl-ink)}
+.btn.pri{background:var(--hl);border-color:var(--hl);color:var(--hl-ink);font-weight:800}
+.btn.full{width:100%;margin-top:12px;font-size:16px}
+.btn:disabled{opacity:.5}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13.5px;color:var(--mut);background:transparent;min-height:38px}
+.chip.on{background:var(--hl);border-color:var(--hl);color:var(--hl-ink);font-weight:750}
+.lbl{font-size:12.5px;color:var(--mut);margin:14px 0 6px;display:block}
+details summary{cursor:pointer;color:var(--mut);font-size:13.5px;margin-top:12px;list-style:none}details summary::before{content:"▸ "}details[open] summary::before{content:"▾ "}
+select{width:100%;background:rgba(6,13,14,.7);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:46px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tog:first-of-type{border-top:0}
+.sw{appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:0 0 auto;transition:.2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--mut);transition:.2s}
+.sw:checked{background:var(--hl)}.sw:checked::after{left:22px;background:var(--hl-ink)}
+.job{padding:12px 0;border-top:1px solid var(--line)}.job:first-child{border-top:0}
+.job b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--hl);transition:width .4s}
+.job.erro .bar i{background:var(--rec)}.job.concluído .bar i{background:var(--ok)}
+.thumbs{display:grid;grid-auto-flow:column;grid-auto-columns:30%;gap:8px;overflow-x:auto;scrollbar-width:none}
+.thumbs video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;display:block}
+/* feed estilo TikTok */
+#cortes.on{margin:-14px -14px 0}
+.feedbar{position:sticky;top:calc(49px + var(--safe-t));z-index:4;padding:8px 14px;background:rgba(14,26,27,.92)}
+.feed{height:calc(100dvh - 49px - 54px - 72px - var(--safe-t) - var(--safe-b));overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000;display:flex;align-items:center;justify-content:center}
+.slide video{height:100%;width:100%;object-fit:contain}
+.side{position:absolute;right:10px;bottom:90px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.act{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#fff;font-size:11.5px;text-shadow:0 1px 3px #000}
+.act span{width:50px;height:50px;border-radius:50%;background:rgba(14,26,27,.72);border:1px solid rgba(255,255,255,.15);display:grid;place-items:center;font-size:22px}
+.act.yes span{background:var(--ok);color:#06261c}.act.no span{background:rgba(255,106,85,.9)}
+.info{position:absolute;left:12px;right:76px;bottom:16px;text-shadow:0 1px 4px #000}
+.info b{display:block;font-size:15px}.info small{color:#cfe3df;font-size:12.5px;display:block;margin-top:3px}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(14,26,27,.8);border:1px solid var(--line2);margin-bottom:6px}
+.badge.aprovado{background:var(--ok);color:#06261c;border-color:var(--ok)}.badge.descartado{background:var(--rec);border-color:var(--rec)}
+.empty{text-align:center;padding:60px 24px;color:var(--mut)}
+/* folha de baixo */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet .box{width:100%;max-height:86vh;overflow:auto;background:var(--surf);border-radius:22px 22px 0 0;padding:10px 16px calc(20px + var(--safe-b));border-top:1px solid var(--line2)}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line2);margin:4px auto 12px}
+.copybox{background:rgba(6,13,14,.7);border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-wrap;font-size:14px;margin:8px 0;max-height:34vh;overflow:auto}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* lives, painel */
+.live{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.live:first-child{border-top:0}
+.live .nm{flex:1;min-width:0}.live .nm b{display:block}.dot{width:10px;height:10px;border-radius:50%;background:var(--line2)}.dot.rec{background:var(--rec);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.4}}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{display:block;font-size:28px;font-stretch:80%;font-weight:800;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:12.5px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:8px}.bars div{flex:1;background:var(--hl);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+.bars div.zero{background:var(--line)}
+.days{display:flex;gap:4px;font-size:9.5px;color:var(--mut);margin-top:4px}.days span{flex:1;text-align:center}
+.top5{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.top5:first-child{border-top:0}
+/* abas de baixo */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(10,20,21,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--safe-b))}
+.tab{background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;padding:6px 0;position:relative}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--hl)}
+.tab .n{position:absolute;top:0;right:22%;background:var(--rec);color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:1px 5px;display:none}
+.toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translateX(-50%);background:var(--txt);color:var(--ink);font-weight:700;padding:10px 16px;border-radius:12px;z-index:30;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><img src="/static/brand/logo-horizontal-escuro.svg" alt="CortesPro"><span class="grow"></span><span class="pc" id="pc"><i></i><span>PC</span></span></div>
+<main>
+  <!-- INÍCIO -->
+  <section id="inicio" class="screen on">
+    <div class="card">
+      <h2>Gerar cortes</h2>
+      <div class="big"><input id="url" inputmode="url" autocomplete="off" placeholder="Cole o link da live ou do vídeo"><button class="btn" onclick="paste()">Colar</button></div>
+      <span class="lbl">Quantos cortes</span>
+      <div class="chips" data-g="count"><button class="chip" data-v="1">1</button><button class="chip on" data-v="3">3</button><button class="chip" data-v="5">5</button><button class="chip" data-v="8">8</button><button class="chip" data-v="10">10</button></div>
+      <span class="lbl">Duração</span>
+      <div class="chips" data-g="len"><button class="chip" data-v="15">15 s</button><button class="chip on" data-v="30">30 s</button><button class="chip" data-v="45">45 s</button><button class="chip" data-v="60">60 s</button></div>
+      <span class="lbl">Formato</span>
+      <div class="chips" data-g="layout"><button class="chip on" data-v="dividida">Webcam + jogo</button><button class="chip" data-v="desfocado">Fundo desfocado</button><button class="chip" data-v="react">React</button><button class="chip" data-v="podcast">Podcast</button><button class="chip" data-v="vertical">Vertical</button></div>
+      <details><summary>Mais opções</summary>
+        <span class="lbl">Modelo de marca</span><select id="preset"></select>
+        <span class="lbl">O que procurar (opcional)</span><div class="big"><input id="prio" placeholder="ex: piadas, jogadas, treta"></div>
+        <div style="margin-top:10px">
+          <label class="tog"><span>Gancho nos 3 primeiros segundos</span><input type="checkbox" class="sw" id="o_hook" checked></label>
+          <label class="tog"><span>Zoom no momento alto</span><input type="checkbox" class="sw" id="o_zoom" checked></label>
+          <label class="tog"><span>Emojis automáticos</span><input type="checkbox" class="sw" id="o_emojis" checked></label>
+          <label class="tog"><span>Tirar pausas longas</span><input type="checkbox" class="sw" id="o_cut"></label>
+          <label class="tog"><span>Mandar no Telegram quando ficar pronto</span><input type="checkbox" class="sw" id="o_tg" checked></label>
+        </div>
+      </details>
+      <button class="btn pri full" id="gobtn" onclick="go()">Gerar tudo com 1 toque</button>
+      <div class="muted" style="margin-top:8px">O PC baixa, acha os melhores momentos, corta, legenda e escreve os textos das redes.</div>
+    </div>
+    <div class="card"><h2>Fila</h2><div id="jobs"><div class="muted">Nada rodando.</div></div></div>
+    <div class="card"><h2>Novos cortes</h2><div id="news" class="thumbs"></div><div id="newsEmpty" class="muted">Os cortes novos aparecem aqui.</div></div>
+  </section>
+
+  <!-- CORTES (feed) -->
+  <section id="cortes" class="screen">
+    <div class="feedbar"><div class="chips" data-g="filt"><button class="chip on" data-v="novo">Novos</button><button class="chip" data-v="aprovado">Aprovados</button><button class="chip" data-v="">Todos</button><button class="chip" data-v="descartado">Descartados</button></div></div>
+    <div class="feed" id="feed"></div>
+  </section>
+
+  <!-- LIVES -->
+  <section id="lives" class="screen">
+    <div class="card"><div class="tog" style="border:0;padding:0"><div><h2 style="margin:0">Monitor 24/7</h2><div class="muted" id="monst">…</div></div><input type="checkbox" class="sw" id="monsw"></div></div>
+    <div class="card"><div id="creators"></div><button class="btn full" onclick="checkNow()">Verificar agora</button>
+      <div class="muted" style="margin-top:8px">Pra adicionar ou editar criadores, use o CortesPro no PC.</div></div>
+  </section>
+
+  <!-- PAINEL -->
+  <section id="painel" class="screen">
+    <div class="kpis">
+      <div class="kpi"><b id="k_week">0</b><span>cortes nos últimos 7 dias</span></div>
+      <div class="kpi"><b id="k_total">0</b><span>cortes no total</span></div>
+      <div class="kpi"><b id="k_posted">0</b><span>postagens</span></div>
+      <div class="kpi"><b id="k_views">–</b><span>views no YouTube</span></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Cortes por dia</h2><div class="bars" id="bars"></div><div class="days" id="days"></div></div>
+    <div class="card"><h2>Mais vistos</h2><div id="top"><div class="muted">Poste no YouTube pelo CortesPro pra ver as views aqui.</div></div></div>
+    <div class="card"><h2>Por criador</h2><div id="bycreator"></div></div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="ajustes" class="screen">
+    <div class="card"><h2>Marca</h2><span class="lbl">Modelo usado nos cortes</span><select id="preset2"></select>
+      <span class="lbl">Hashtags fixas (vão em todas as legendas)</span><div class="big"><input id="tags" placeholder="#meucanal #cortes"></div>
+      <button class="btn full" onclick="saveTags()">Salvar</button></div>
+    <div class="card"><h2>Telegram</h2><div id="tgbox" class="muted">…</div></div>
+    <div class="card"><h2>YouTube</h2><div id="ytbox" class="muted">…</div></div>
+    <div class="card"><h2>Instalar no celular</h2>
+      <div class="muted">No menu do navegador, toque em <b>Adicionar à tela inicial</b> (Android: ⋮ · iPhone: botão Compartilhar). O CortesPro vira um app com ícone próprio.</div>
+      <button class="btn full" id="installbtn" style="display:none">Instalar app</button></div>
+    <div class="card"><a class="btn full" style="display:block;text-align:center;text-decoration:none" href="/">Abrir a versão completa (PC)</a></div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button class="tab on" data-s="inicio"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>Início</button>
+  <button class="tab" data-s="cortes"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg>Cortes<span class="n" id="newn"></span></button>
+  <button class="tab" data-s="lives"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14M19 19a10 10 0 0 0 0-14"/></svg>Lives</button>
+  <button class="tab" data-s="painel"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Painel</button>
+  <button class="tab" data-s="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+</nav>
+
+<!-- folhas -->
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="box"><div class="grab"></div><div id="sheetBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+async function api(u,b){const r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});
+  if(!r.ok){let m='Erro';try{m=(await r.json()).detail||m}catch{};toast(m);throw new Error(m)}return r.json();}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
+const pick=g=>{const c=$(`[data-g=${g}] .on`);return c?c.dataset.v:''};
+$$('.chips').forEach(g=>g.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;g.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');
+  if(g.dataset.g==='filt')loadFeed();}));
+
+// ---------- navegação ----------
+function show(s){$$('.screen').forEach(x=>x.classList.toggle('on',x.id===s));$$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.s===s));
+  history.replaceState(null,'','#'+s);window.scrollTo(0,0);
+  if(s==='cortes')loadFeed();if(s==='lives')loadLives();if(s==='painel')loadPainel();if(s==='ajustes')loadAjustes();
+  if(s!=='cortes')$$('#feed video').forEach(v=>v.pause());}
+$$('.tab').forEach(t=>t.onclick=()=>show(t.dataset.s));
+
+// ---------- copiar (funciona também sem HTTPS) ----------
+async function copy(text){try{await navigator.clipboard.writeText(text);}catch{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}toast('Copiado!');}
+async function paste(){try{$('#url').value=await navigator.clipboard.readText();}catch{$('#url').focus();toast('Toque e segure no campo pra colar');}}
+
+// ---------- início ----------
+let watching=new Set();
+async function go(){const url=$('#url').value.trim();if(!/^https?:\/\//.test(url))return toast('Cole um link que começa com https://');
+  $('#gobtn').disabled=true;
+  try{const r=await api('/api/auto',{url,count:+pick('count'),clip_len:+pick('len'),layout:pick('layout'),preset:$('#preset').value||null,
+    priorities:$('#prio').value,hook:$('#o_hook').checked,zoom:$('#o_zoom').checked,emojis:$('#o_emojis').checked,cut_silence:$('#o_cut').checked,send_telegram:$('#o_tg').checked});
+    watching.add(r.job);$('#url').value='';toast('Começou! Acompanhe na fila.');pollJobs();}finally{$('#gobtn').disabled=false;}}
+const KIND={download:'Download',analyze:'Análise',render:'Corte',auto:'Automático'};
+async function pollJobs(){try{const js=await api('/api/jobs');const act=js.filter(j=>j.status==='rodando'||j.status==='na fila'||watching.has(j.id)).slice(0,6);
+  $('#jobs').innerHTML=act.length?act.map(j=>`<div class="job ${j.status}"><b>${KIND[j.kind]||''}: ${esc(j.label)}</b><div class="bar"><i style="width:${j.progress}%"></i></div><div class="muted">${esc(j.error?j.error.slice(0,160):j.message)}</div></div>`).join(''):'<div class="muted">Nada rodando.</div>';
+  for(const j of js)if(watching.has(j.id)&&(j.status==='concluído'||j.status==='erro')){watching.delete(j.id);if(j.status==='concluído'){toast('Cortes prontos!');loadNews();}}
+  setPc(true);}catch{setPc(false)} setTimeout(pollJobs,watching.size?1500:4000);}
+function setPc(on){$('#pc').classList.toggle('off',!on);$('#pc span').textContent=on?'PC conectado':'PC offline';}
+async function loadNews(){const cs=await api('/api/clips?status=novo');$('#newn').textContent=cs.length;$('#newn').style.display=cs.length?'block':'none';
+  $('#news').innerHTML=cs.slice(0,9).map((c,i)=>`<video src="/media?path=${encodeURIComponent(c.path)}#t=0.5" preload="metadata" muted playsinline onclick="openFeedAt(${i})"></video>`).join('');
+  $('#newsEmpty').classList.toggle('hide',cs.length>0);}
+function openFeedAt(i){$$('[data-g=filt] .chip').forEach(c=>c.classList.toggle('on',c.dataset.v==='novo'));show('cortes');setTimeout(()=>{const s=$$('#feed .slide')[i];if(s)s.scrollIntoView();},300);}
+
+// ---------- feed de cortes ----------
+let clips=[],obs=null;
+async function loadFeed(){clips=await api('/api/clips?status='+encodeURIComponent(pick('filt')));
+  const f=$('#feed');if(obs)obs.disconnect();
+  if(!clips.length){f.innerHTML='<div class="empty">Nenhum corte aqui ainda.<br><br>Gere cortes na aba Início ou ligue o Monitor de lives.</div>';return;}
+  f.innerHTML=clips.map((c,i)=>`<div class="slide" data-i="${i}"><video src="/media?path=${encodeURIComponent(c.path)}" preload="none" playsinline loop></video>
+    <div class="side">
+      <button class="act yes" onclick="setStatus(${i},'aprovado')"><span>✓</span>Aprovar</button>
+      <button class="act no" onclick="setStatus(${i},'descartado')"><span>✕</span>Descartar</button>
+      <button class="act" onclick="openCaptions(${i})"><span>Aa</span>Legendas</button>
+      <a class="act" href="/media?path=${encodeURIComponent(c.path)}&download=1" download style="text-decoration:none"><span>⬇</span>Baixar</a>
+      <button class="act" onclick="openPost(${i})"><span>↗</span>Postar</button>
+    </div>
+    <div class="info"><span class="badge ${c.status}">${{novo:'Novo',aprovado:'Aprovado',descartado:'Descartado'}[c.status]||c.status}</span>
+      <b>${esc((c.social.tiktok&&c.social.tiktok.title)||c.title||c.name)}</b><small>${esc(c.creator||'')}${c.creator?' · ':''}${c.duration}s${c.posts.length?' · postado ✓':''}</small></div></div>`).join('');
+  obs=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(e.isIntersecting&&e.intersectionRatio>.6){v.preload='auto';v.play().catch(()=>{});}else v.pause();}),{root:f,threshold:[0,.6,1]});
+  $$('#feed .slide').forEach(s=>obs.observe(s));
+  $$('#feed video').forEach(v=>v.onclick=()=>v.paused?v.play():v.pause());}
+async function setStatus(i,st){await api('/api/clip/status',{path:clips[i].path,status:st});clips[i].status=st;
+  toast(st==='aprovado'?'Aprovado ✓':'Descartado');const slides=$$('#feed .slide');const b=slides[i].querySelector('.badge');b.className='badge '+st;b.textContent=st==='aprovado'?'Aprovado':'Descartado';
+  if(slides[i+1])slides[i+1].scrollIntoView({behavior:'smooth'});loadNews();}
+
+// ---------- folha de legendas ----------
+const NETS={tiktok:'TikTok',reels:'Reels',shorts:'Shorts',facebook:'Facebook'};
+const APPS={tiktok:'https://www.tiktok.com/upload',reels:'https://www.instagram.com/',shorts:'https://studio.youtube.com/',facebook:'https://www.facebook.com/'};
+function openSheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.add('on');}
+function closeSheet(){$('#sheet').classList.remove('on');}
+function openCaptions(i,net){const c=clips[i];net=net||'tiktok';const s=c.social[net];
+  if(!s){openSheet('<h2>Legendas</h2><p class="muted">Este corte foi feito numa versão antiga, sem legendas das redes.</p>');return;}
+  const text=net==='shorts'?`${s.title}\n\n${s.caption}`:s.caption;
+  openSheet(`<h2>Legenda pronta</h2><div class="chips" style="margin:12px 0" id="nets">${Object.entries(NETS).map(([k,v])=>`<button class="chip ${k===net?'on':''}" onclick="openCaptions(${i},'${k}')">${v}</button>`).join('')}</div>
+    ${net==='shorts'?`<span class="lbl">Título</span><div class="copybox">${esc(s.title)}</div>`:''}
+    <span class="lbl">${net==='shorts'?'Descrição':'Legenda'}</span><div class="copybox">${esc(s.caption)}</div>
+    <div class="row2"><button class="btn pri" id="cpy">Copiar ${net==='shorts'?'tudo':'legenda'}</button><a class="btn" style="text-align:center;text-decoration:none;display:grid;place-items:center" href="/media?path=${encodeURIComponent(c.path)}&download=1" download>Baixar vídeo</a></div>
+    <a class="btn full" style="display:block;text-align:center;text-decoration:none" href="${APPS[net]}" target="_blank">Abrir ${NETS[net]}</a>
+    ${c.social._ai?`<div class="muted" style="margin-top:8px">Escrito pela IA (${esc(c.social._ai)}).</div>`:''}`);
+  $('#cpy').onclick=()=>copy(text);}
+
+// ---------- folha de postar ----------
+async function openPost(i){const c=clips[i];let yt={connected:false},tg={connected:false};try{[yt,tg]=await Promise.all([api('/api/youtube'),api('/api/telegram')]);}catch{}
+  const now=new Date(Date.now()+3600e3);now.setMinutes(0);const local=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  openSheet(`<h2>Postar</h2>
+    <div class="card" style="margin-top:12px"><b>YouTube Shorts</b>${yt.connected?`<div class="muted">Canal: ${esc(yt.channel||'conectado')}</div>
+      <div class="row2" style="margin-top:10px"><button class="btn pri" onclick="postYT(${i})">Postar agora</button><button class="btn" onclick="$('#sched').classList.toggle('hide')">Agendar</button></div>
+      <div id="sched" class="hide"><span class="lbl">Quando</span><div class="big"><input type="datetime-local" id="when" value="${local}"></div><button class="btn full" onclick="postYT(${i},$('#when').value)">Agendar postagem</button></div>`
+      :'<div class="muted">Conecte o YouTube no CortesPro do PC (Legenda e Marca → Redes) pra postar daqui.</div>'}</div>
+    <div class="card"><b>TikTok, Reels e Facebook</b><div class="muted">Essas redes só liberam postagem automática pra apps aprovados por elas. Do celular é rapidinho: copie a legenda, baixe o vídeo e poste no app.</div>
+      <button class="btn full" onclick="openCaptions(${i})">Copiar legenda e baixar</button></div>
+    <div class="card"><b>Telegram</b>${tg.connected?`<button class="btn full" onclick="sendTG(${i})">Mandar este corte no Telegram</button>`:'<div class="muted">Conecte o Telegram em Ajustes.</div>'}</div>`);}
+async function postYT(i,when){const r=await api('/api/post',{path:clips[i].path,platform:'youtube',publish_at:when||null});watching.add(r.job);closeSheet();toast(when?'Agendando no YouTube…':'Enviando pro YouTube…');pollJobs();}
+async function sendTG(i){const r=await api('/api/telegram/send',{path:clips[i].path});watching.add(r.job);closeSheet();toast('Enviando pro Telegram…');}
+
+// ---------- lives ----------
+async function loadLives(){const m=await api('/api/monitor');$('#monsw').checked=m.enabled;
+  const rec=m.creators.filter(c=>c.live).length;$('#monst').textContent=m.enabled?(rec?`Gravando ${rec} live(s) agora`:'Ligado, esperando alguém entrar ao vivo'):'Desligado';
+  $('#creators').innerHTML=m.creators.length?m.creators.map(c=>`<div class="live"><span class="dot ${c.live?'rec':''}"></span><div class="nm"><b>${esc(c.name)}</b><span class="muted">${c.live?`🔴 ao vivo · ${c.recording.minutes} min · ${c.recording.cuts} cortes`:(c.enabled?'offline':'desativado')} · ${esc(c.platform)}</span></div></div>`).join('')
+    :'<div class="muted">Nenhum criador ainda.</div>';}
+$('#monsw').onchange=async e=>{await api('/api/monitor/toggle',{enabled:e.target.checked});loadLives();};
+async function checkNow(){await api('/api/monitor/check',{});toast('Verificando…');setTimeout(loadLives,2500);}
+
+// ---------- painel ----------
+async function loadPainel(){const p=await api('/api/painel');$('#k_week').textContent=p.week;$('#k_total').textContent=p.total;$('#k_posted').textContent=p.posted;
+  $('#k_views').textContent=p.views?p.views.toLocaleString('pt-BR'):'–';const mx=Math.max(1,...p.per_day.map(d=>d.n));
+  $('#bars').innerHTML=p.per_day.map(d=>`<div class="${d.n?'':'zero'}" style="height:${Math.max(2,d.n/mx*100)}%" title="${d.day}: ${d.n}"></div>`).join('');
+  $('#days').innerHTML=p.per_day.map((d,i)=>`<span>${i%2?'':d.day.slice(0,2)}</span>`).join('');
+  if(p.top.length)$('#top').innerHTML=p.top.map(t=>`<div class="top5"><a href="${esc(t.url)}" target="_blank" style="color:var(--txt)">${esc(t.name)}</a><b>${t.views.toLocaleString('pt-BR')}</b></div>`).join('');
+  $('#bycreator').innerHTML=p.by_creator.length?p.by_creator.map(([n,k])=>`<div class="top5"><span>${esc(n)}</span><b>${k}</b></div>`).join(''):'<div class="muted">Sem cortes ainda.</div>';}
+
+// ---------- ajustes ----------
+async function loadPresets(){const b=await api('/api/brand');const opts=b.presets.map(n=>`<option ${n===b.active?'selected':''}>${esc(n)}</option>`).join('');
+  $('#preset').innerHTML=opts;$('#preset2').innerHTML=opts;$('#tags').value=b.hashtags_fixas||'';}
+$('#preset2').onchange=async e=>{await api('/api/brand/preset',{action:'activate',name:e.target.value});loadPresets();toast('Modelo ativo trocado');};
+async function saveTags(){await api('/api/brand',{hashtags_fixas:$('#tags').value});toast('Salvo');}
+async function loadAjustes(){loadPresets();loadTG();
+  try{const y=await api('/api/youtube');$('#ytbox').innerHTML=y.connected?`✅ Conectado${y.channel?': '+esc(y.channel):''}. Poste pelo botão Postar de cada corte.`:'Pra postar no YouTube sozinho, conecte no CortesPro do PC (Legenda e Marca → Redes sociais).';}catch{}}
+async function loadTG(){const t=await api('/api/telegram');const box=$('#tgbox');
+  if(t.connected){box.innerHTML=`✅ Conectado ao robô @${esc(t.bot)}.<label class="tog" style="margin-top:8px"><span>Mandar cortes prontos</span><input type="checkbox" class="sw" id="tgon" ${t.enabled?'checked':''}></label>
+    <span class="lbl">Legenda de qual rede vai junto</span><select id="tgnet">${Object.entries(NETS).map(([k,v])=>`<option value="${k}" ${k===t.platform?'selected':''}>${v}</option>`).join('')}</select>
+    <button class="btn full" onclick="api('/api/telegram',{test:true}).then(()=>toast('Mensagem de teste enviada'))">Mandar teste</button>`;
+    $('#tgon').onchange=e=>api('/api/telegram',{enabled:e.target.checked});$('#tgnet').onchange=e=>api('/api/telegram',{platform:e.target.value});}
+  else if(t.configured){box.innerHTML=`Falta 1 passo: toque no link e depois em <b>Iniciar</b>.<a class="btn pri full" style="display:block;text-align:center;text-decoration:none" href="${esc(t.link)}" target="_blank">Abrir @${esc(t.bot)} no Telegram</a>
+    <button class="btn full" onclick="loadTG()">Já toquei em Iniciar</button>`;}
+  else{box.innerHTML=`Receba cada corte pronto no Telegram, com legenda e hashtags.<ol style="padding-left:18px;margin:10px 0;color:var(--txt)"><li>No Telegram, abra o <b>@BotFather</b> e mande <b>/newbot</b>.</li><li>Escolha um nome e copie o <b>token</b> que ele mandar.</li><li>Cole aqui:</li></ol>
+    <div class="big"><input id="tgtok" placeholder="123456:ABC..." autocomplete="off"></div><button class="btn pri full" onclick="tgConnect()">Conectar</button>`;}}
+async function tgConnect(){await api('/api/telegram',{token:$('#tgtok').value});loadTG();}
+
+// ---------- PWA ----------
+let deferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installbtn').style.display='block';});
+$('#installbtn').onclick=async()=>{if(deferred){deferred.prompt();deferred=null;$('#installbtn').style.display='none';}};
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+
+// início
+loadPresets().catch(()=>{});loadNews().catch(()=>{});pollJobs();
+const h=location.hash.slice(1);if(['inicio','cortes','lives','painel','ajustes'].includes(h))show(h);
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ import uuid
 from pathlib import Path
 from typing import Callable
 
-from . import config, facecam, reframe, subtitles, transcribe
+from . import config, edicao, facecam, reframe, social, subtitles, transcribe
 
 W, H = config.OUT_W, config.OUT_H
 CAM_H = 640  # altura da webcam no layout dividido (1/3 da tela)
@@ -97,6 +97,8 @@ def render_clip(src: str | Path, start: float, end: float, *, layout: str = "div
                 out_name: str | None = None, out_dir: str | Path | None = None,
                 style: dict | None = None, logo: dict | None = None, normalize: bool = True,
                 words: list[dict] | None = None, replace: str | Path | None = None,
+                hook: bool | tuple | list | None = False, cut_silence: bool = False, zoom: bool = False,
+                emojis: bool = False, peak: float | None = None, creator: str = "", quote: str = "",
                 progress: Callable[[float, str], None] | None = None) -> Path:
     """Gera o corte. `words` força uma legenda (tela de revisão); `replace` sobrescreve um corte existente."""
     progress = progress or (lambda p, m: None)
@@ -108,7 +110,8 @@ def render_clip(src: str | Path, start: float, end: float, *, layout: str = "div
     params = {"src": str(src), "start": round(start, 3), "end": round(end, 3), "layout": layout,
               "cam_pos": cam_pos, "cam_corner": cam_corner, "quality": quality, "captions": captions,
               "title": title, "handle": handle, "style": subtitles.style_from(style), "logo": logo,
-              "normalize": normalize}
+              "normalize": normalize, "hook": hook, "cut_silence": cut_silence, "zoom": zoom, "emojis": emojis,
+              "peak": peak}
 
     cam = None
     if layout == "dividida":
@@ -125,6 +128,20 @@ def render_clip(src: str | Path, start: float, end: float, *, layout: str = "div
         progress(6, "Analisando rostos e cenas…")
     graph, cap_y = _filter(layout, info["width"], info["height"], cam, cam_pos, src=src, start=start, end=end)
 
+    # ---------- edição automática: gancho + cortar silêncios (lista de trechos do original)
+    if (zoom or hook is True) and peak is None and info["has_audio"]:
+        peak = edicao.peak_in(src, start, end)
+    hook_rng = None
+    if isinstance(hook, (tuple, list)) and len(hook) == 2:
+        hook_rng = (max(start, float(hook[0])), min(end, float(hook[1])))
+    elif hook is True and peak is not None:
+        hook_rng = (max(start, peak - 1.6), min(end, peak + 1.4))
+    if hook_rng or cut_silence:
+        progress(8, "Montando a edição (gancho / cortes de silêncio)…")
+    segs = edicao.plan(src, start, end, hook=hook_rng, cut_silence=cut_silence and info["has_audio"])
+    total = edicao.duration(segs)
+    params["segments"] = segs
+
     if words is None:
         words = []
         if captions and info["has_audio"]:
@@ -138,35 +155,67 @@ def render_clip(src: str | Path, start: float, end: float, *, layout: str = "div
                 words = []
     elif not captions:
         words = []
+    # palavras: relativo ao início -> absoluto -> tempo do corte final (depois do gancho/cortes)
+    words = edicao.remap_words([{"w": w["w"], "s": w["s"] + start, "e": w["e"] + start} for w in words], segs)
+
+    # ---------- montagem: layout -> edição -> zoom -> legenda -> emojis -> logo
+    inputs = ["-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i", str(src.resolve())]
+    aud = "0:a:0" if info["has_audio"] else None
+    if segs != [(round(start, 3), round(end, 3))]:
+        graph += ";" + edicao.concat_graph(segs, start, "base", aud, "ed", "aed" if aud else None)
+        aud = "aed" if aud else None
+    else:
+        graph += ";[base]null[ed]"
+
+    peaks_out = []
+    if zoom and peak is not None:
+        off = 0.0
+        for a_, b_ in segs:
+            if a_ <= peak < b_:
+                peaks_out.append(off + peak - a_)
+            off += b_ - a_
+    graph += ";" + edicao.zoom_graph("ed", "zm", peaks_out, W, H)
+    params["zoom_at"] = [round(x, 2) for x in peaks_out]
 
     tmp = config.work_dir()
     ass_name = f"sub_{uuid.uuid4().hex[:8]}.ass"
     if words or title or handle:
-        (tmp / ass_name).write_text(subtitles.build_ass(words, dur, title, handle, cap_y, style=style),
+        (tmp / ass_name).write_text(subtitles.build_ass(words, total, title, handle, cap_y, style=style),
                                     encoding="utf-8")
-        graph += f";[base]ass={ass_name}:fontsdir={_fonts_dir()}[sub]"
+        graph += f";[zm]ass={ass_name}:fontsdir={_fonts_dir()}[sub]"
     else:
-        graph += ";[base]null[sub]"
+        graph += ";[zm]null[sub]"
 
-    inputs = ["-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i", str(src.resolve())]
     lg = logo or {}
     logo_path = Path(lg.get("path") or "")
-    if lg.get("path") and logo_path.exists():
+    has_logo = bool(lg.get("path") and logo_path.exists())
+    if has_logo:
+        inputs += ["-loop", "1", "-t", f"{total:.3f}", "-i", str(logo_path.resolve())]
+
+    ev = edicao.emoji_events(words) if (emojis and words) else []
+    params["emoji_events"] = ev
+    st = subtitles.style_from(style)
+    cy = subtitles.caption_y(st["position"], cap_y)
+    emoji_y = cy - st["size"] - 110 if cy > 500 else cy + st["size"] + 110
+    e_inputs, e_graph = edicao.emoji_inputs_and_graph(ev, 2 if has_logo else 1, "sub", "emo", W // 2, emoji_y, total)
+    inputs += e_inputs
+    graph += ";" + e_graph
+
+    if has_logo:
         size = max(0.06, min(0.4, float(lg.get("size", 0.18))))
         op = max(0.1, min(1.0, float(lg.get("opacity", 0.9))))
         x, y = LOGO_POS.get(lg.get("pos", "cima-dir"), LOGO_POS["cima-dir"])
-        inputs += ["-loop", "1", "-t", f"{dur:.3f}", "-i", str(logo_path.resolve())]
         graph += (f";[1:v]scale={int(W * size)}:-1,format=rgba,colorchannelmixer=aa={op:.2f}[lg];"
-                  f"[sub][lg]overlay={x}:{y}:shortest=1[v]")
+                  f"[emo][lg]overlay={x}:{y}:shortest=1[v]")
     else:
-        graph += ";[sub]null[v]"
+        graph += ";[emo]null[v]"
 
-    amap = ["-map", "0:a:0?"]
+    amap = (["-map", "[aed]"] if aud == "aed" else ["-map", "0:a:0?"])
     if info["has_audio"] and normalize:
         progress(15, "Ajustando o volume pro padrão das redes (-14 LUFS)…")
         ld = measure_loudness(src, start, dur)
         if ld:
-            graph += (f";[0:a:0]loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={ld['input_i']}:"
+            graph += (f";[{aud}]loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={ld['input_i']}:"
                       f"measured_TP={ld['input_tp']}:measured_LRA={ld['input_lra']}:"
                       f"measured_thresh={ld['input_thresh']}:offset={ld['target_offset']}:linear=true,"
                       f"aresample=48000[a]")
@@ -187,7 +236,7 @@ def render_clip(src: str | Path, start: float, end: float, *, layout: str = "div
 
     cmd = [config.ffmpeg_bin(), "-y", "-hide_banner", *inputs,
            "-filter_complex", graph, "-map", "[v]", *amap,
-           *config.encoder_args(quality), "-r", "30",
+           *config.encoder_args(quality), "-r", "30", "-t", f"{total:.3f}",
            "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
            "-map_metadata", "-1", "-movflags", "+faststart",
            "-progress", "pipe:1", "-nostats", str(tmp_out.resolve())]
@@ -197,8 +246,8 @@ def render_clip(src: str | Path, start: float, end: float, *, layout: str = "div
                             encoding="utf-8", errors="replace")
     for line in proc.stdout:
         m = re.match(r"out_time_us=(\d+)", line)
-        if m and dur > 0:
-            p = int(m.group(1)) / 1e6 / dur
+        if m and total > 0:
+            p = int(m.group(1)) / 1e6 / total
             progress(20 + min(p, 1) * 78, f"Renderizando… {min(p, 1) * 100:.0f}%")
     err = proc.stderr.read()
     proc.wait()
@@ -207,20 +256,34 @@ def render_clip(src: str | Path, start: float, end: float, *, layout: str = "div
         tmp_out.unlink(missing_ok=True)
         raise RuntimeError("ffmpeg falhou:\n" + err[-1500:])
     tmp_out.replace(dst)
+    # textos de postagem por rede (título, legenda, hashtags); não atrapalha o corte se falhar
+    params["creator"] = creator
+    try:
+        progress(99, "Escrevendo legendas e hashtags pras redes…")
+        fala = " ".join(w["w"] for w in words)
+        params["social"] = social.generate(title, quote or fala[:200], fala, creator, src.stem)
+    except Exception as e:
+        params["social_error"] = str(e)[:160]
     # "receita" do corte: permite revisar e regerar depois, pela galeria
     dst.with_suffix(".json").write_text(json.dumps(params, ensure_ascii=False, indent=1), encoding="utf-8")
     progress(100, "Corte pronto!")
     return dst
 
 
-def saved_brand() -> tuple[dict, dict | None]:
-    """Estilo de legenda e logo salvos nas configurações (render manual e Monitor 24/7)."""
-    cfg = config.load()
-    style = subtitles.style_from(cfg.get("caption_style"))
-    logo = cfg.get("logo") or None
-    if logo and not Path(logo.get("path", "")).exists():
-        logo = None
-    return style, logo
+def saved_brand(preset: str | None = None) -> tuple[dict, dict | None]:
+    """Estilo de legenda e logo do modelo de marca (o ativo, se não disser qual)."""
+    from . import marca
+    b = marca.get(preset)
+    return b["style"], b["logo"]
+
+
+def update_recipe(clip: str | Path, **kw) -> dict:
+    """Acrescenta informações na receita do corte (ex: postagens, aprovado/descartado)."""
+    p = Path(clip).with_suffix(".json")
+    rec = recipe(clip) or {}
+    rec.update(kw)
+    p.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+    return rec
 
 
 def recipe(clip: str | Path) -> dict | None:

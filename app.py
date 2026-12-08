@@ -14,6 +14,7 @@ if sys.platform == "win32":
 
     _sp.Popen = _NoWindowPopen
 
+import json
 import os
 import shutil
 import subprocess
@@ -29,7 +30,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core import __version__, chat, config, janela, remoto, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
+from core import __version__, automatico, chat, config, janela, marca, notify, painel, remoto, social, youtube, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
 
 config.ensure_ffmpeg_on_path()
 
@@ -70,7 +71,7 @@ async def _seguranca(request, call_next):
     if not local:
         t = request.query_params.get("t")
         if remoto.token_ok(t):  # chegou pelo QR code: guarda o cookie e limpa o endereço
-            resp = RedirectResponse(request.url.path or "/", status_code=303)
+            resp = RedirectResponse(request.url.path or "/m/", status_code=303)
             resp.set_cookie("cp_t", t, max_age=400 * 24 * 3600, httponly=True, samesite="strict")
             return resp
         if not remoto.token_ok(request.cookies.get("cp_t")):
@@ -101,6 +102,18 @@ def _check_inside(p: Path) -> Path:
 @app.get("/", response_class=HTMLResponse)
 def index():
     return (STATIC / "index.html").read_text(encoding="utf-8")
+
+
+@app.get("/m", include_in_schema=False)
+def mobile_redirect():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/m/")
+
+
+@app.get("/m/", response_class=HTMLResponse)
+def mobile():
+    """CortesPro Mobile: app separado, feito pro celular."""
+    return (STATIC / "m" / "index.html").read_text(encoding="utf-8")
 
 
 @app.get("/api/status")
@@ -255,8 +268,15 @@ class RenderIn(BaseModel):
     quality: str = "alta"
     captions: bool = True
     handle: str = ""
-    style: dict | None = None   # None = estilo salvo nas configurações
+    style: dict | None = None   # None = estilo do modelo de marca
     use_logo: bool = True
+    preset: str | None = None   # modelo de marca (None = o ativo)
+    hook: bool = False          # gancho: melhor momento nos 3 primeiros segundos
+    cut_silence: bool = False   # tirar pausas longas
+    zoom: bool = False          # zoom de impacto no pico
+    emojis: bool = False        # emojis automáticos
+    creator: str = ""           # criador da live (crédito nas legendas das redes)
+    notify: bool = True         # avisar no Telegram (se configurado)
 
 
 brand_settings = render.saved_brand
@@ -265,57 +285,72 @@ brand_settings = render.saved_brand
 @app.post("/api/render")
 def api_render(r: RenderIn):
     src = _check_inside(Path(r.path))
-    style, logo = brand_settings()
-    style = subtitles.style_from(r.style) if r.style else style
+    b = marca.get(r.preset)
+    style = subtitles.style_from(r.style) if r.style else b["style"]
+    opts = {"layout": r.layout, "cam_pos": r.cam_pos, "cam_corner": r.cam_corner, "quality": r.quality,
+            "captions": r.captions, "handle": r.handle or b["handle"], "style": style,
+            "logo": b["logo"] if r.use_logo else None, "hook": r.hook, "cut_silence": r.cut_silence,
+            "zoom": r.zoom, "emojis": r.emojis, "creator": r.creator}
     ids = []
     for c in r.clips:
         def work(progress, c=c):
-            return str(render.render_clip(
-                src, float(c["start"]), float(c["end"]), layout=r.layout, cam_pos=r.cam_pos,
-                cam_corner=r.cam_corner, quality=r.quality, captions=r.captions,
-                title=c.get("title", ""), handle=r.handle, style=style,
-                logo=logo if r.use_logo else None, progress=progress))
+            out = render.render_clip(src, float(c["start"]), float(c["end"]), title=c.get("title", ""),
+                                     peak=c.get("peak"), quote=c.get("quote", ""), progress=progress, **opts)
+            if r.notify:
+                notify.clip_ready(out)
+            return str(out)
         ids.append(jobs.submit("render", f"{src.name} @ {float(c['start']):.0f}s", work))
     return {"jobs": ids}
 
 
 # ---------- legenda e marca ----------
 @app.get("/api/brand")
-def brand_get():
-    style, logo = brand_settings()
-    return {"style": style, "logo": logo, "fonts": subtitles.fonts(), "defaults": subtitles.DEFAULT_STYLE}
+def brand_get(preset: str | None = None):
+    b = marca.get(preset)
+    return {**marca.listing(), "name": b["name"], "style": b["style"], "logo": b["logo"], "handle": b["handle"],
+            "fonts": subtitles.fonts(), "defaults": subtitles.DEFAULT_STYLE,
+            "hashtags_fixas": config.load().get("hashtags_fixas", "")}
 
 
 @app.post("/api/brand")
 def brand_set(data: dict):
-    cfg = config.load()
-    if "style" in data:
-        cfg["caption_style"] = subtitles.style_from(data["style"])
-    if "logo" in data:
-        lg = data["logo"]
-        if lg is None:
-            cfg["logo"] = None
-        elif cfg.get("logo"):
-            cfg["logo"].update({k: lg[k] for k in ("pos", "size", "opacity") if k in lg})
-    config.save(cfg)
+    name = data.get("preset") or marca.get()["name"]
+    marca.update(name, style=data.get("style"),
+                 logo_opts=(None if ("logo" in data and data["logo"] is None) else data.get("logo", False)),
+                 handle=data.get("handle"))
+    if "hashtags_fixas" in data:
+        cfg = config.load()
+        cfg["hashtags_fixas"] = str(data["hashtags_fixas"])[:300]
+        config.save(cfg)
+    return brand_get(name)
+
+
+@app.post("/api/brand/preset")
+def brand_preset(data: dict):
+    """Modelos de marca: criar (copiando o atual), apagar, ativar."""
+    try:
+        act, name = data.get("action"), (data.get("name") or "").strip()
+        if act == "create":
+            marca.create(name, data.get("copy_from"))
+        elif act == "delete":
+            marca.delete(name)
+        elif act == "activate":
+            marca.activate(name)
+        else:
+            raise ValueError("Ação desconhecida")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
     return brand_get()
 
 
 @app.post("/api/brand/logo")
-async def brand_logo(file: UploadFile = File(...)):
+async def brand_logo(file: UploadFile = File(...), preset: str | None = None):
     data = await file.read()
     if not data[:8].startswith(b"\x89PNG") and not data[:3] == b"\xff\xd8\xff":
         raise HTTPException(400, "Envie uma imagem PNG (de preferência com fundo transparente) ou JPG.")
-    d = config.user_data_dir() / "marca"
-    d.mkdir(exist_ok=True)
-    dst = d / ("logo.png" if data[:4] == b"\x89PNG" else "logo.jpg")
-    for old in d.glob("logo.*"):
-        old.unlink()
-    dst.write_bytes(data)
-    cfg = config.load()
-    cfg["logo"] = {**(cfg.get("logo") or {"pos": "cima-dir", "size": 0.16, "opacity": 0.9}), "path": str(dst)}
-    config.save(cfg)
-    return brand_get()
+    name = preset or marca.get()["name"]
+    marca.set_logo(name, data)
+    return brand_get(name)
 
 
 @app.post("/api/brand/preview")
@@ -324,7 +359,7 @@ def brand_preview(data: dict):
     src = data.get("src")
     if src:
         src = str(_check_inside(Path(src)))
-    _, logo = brand_settings()
+    _, logo = brand_settings(data.get("preset"))
     png = render.preview_png(data.get("style"), src, data.get("at"), data.get("layout", "desfocado"),
                              data.get("title", ""), data.get("handle", ""),
                              logo if data.get("use_logo", True) else None)
@@ -509,6 +544,196 @@ def prefs_set(request: Request, data: dict):
         cfg["open_in"] = data["open_in"]
     config.save(cfg)
     return prefs_get()
+
+
+# ---------- Telegram ----------
+@app.get("/api/telegram")
+def tg_get():
+    st = notify.status()
+    if st["configured"] and not st["connected"]:
+        try:
+            notify.find_chat()
+            st = notify.status()
+        except Exception:
+            pass
+    return st
+
+
+@app.post("/api/telegram")
+def tg_set(data: dict):
+    try:
+        if data.get("token"):
+            return notify.connect(data["token"])
+        if data.get("test"):
+            notify.send_text("👋 Teste do CortesPro: está tudo certo por aqui!")
+            return notify.status()
+        if data.get("disconnect"):
+            cfg = config.load()
+            cfg.pop("telegram", None)
+            config.save(cfg)
+            return notify.status()
+        return notify.configure(**data)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(502, f"Telegram: {str(e)[:120]}")
+
+
+@app.post("/api/telegram/send")
+def tg_send(data: dict):
+    """Manda um corte específico pro Telegram (botão na galeria / no celular)."""
+    c = _clip_path(data.get("path", ""))
+    st = notify.status()
+    if not st["connected"]:
+        raise HTTPException(400, "Conecte o Telegram primeiro.")
+    return {"job": jobs.submit("download", f"Telegram: {c.name}", lambda progress: notify.clip_ready(c))}
+
+
+# ---------- 1 toque + painel ----------
+class AutoIn(BaseModel):
+    url: str = ""
+    path: str = ""
+    count: int = 3
+    clip_len: float = 30
+    mode: str = "hibrido"
+    layout: str = "dividida"
+    preset: str | None = None
+    quality: str = "alta"
+    priorities: str = ""
+    hook: bool = True
+    cut_silence: bool = False
+    zoom: bool = True
+    emojis: bool = True
+    send_telegram: bool = True
+    creator: str = ""
+
+
+@app.post("/api/auto")
+def api_auto(a: AutoIn):
+    if not a.url and not a.path:
+        raise HTTPException(400, "Cole um link ou escolha um vídeo.")
+    if a.path:
+        a.path = str(_check_inside(Path(a.path)))
+    label = a.url or Path(a.path).name
+    kw = a.model_dump()
+    kw["count"] = max(1, min(int(kw["count"]), 15))
+    return {"job": jobs.submit("auto", f"1 toque: {label}", lambda progress: automatico.run(progress=progress, **kw))}
+
+
+@app.get("/api/painel")
+def api_painel():
+    return painel.summary()
+
+
+class StatusIn(BaseModel):
+    path: str
+    status: str  # aprovado | descartado | novo
+
+
+@app.post("/api/clip/status")
+def clip_status(s: StatusIn):
+    c = _clip_path(s.path)
+    if s.status not in ("aprovado", "descartado", "novo"):
+        raise HTTPException(400, "Status inválido")
+    render.update_recipe(c, status=s.status)
+    return {"ok": True}
+
+
+@app.get("/api/clips")
+def clips_list(status: str = ""):
+    """Cortes com tudo o que a tela precisa (feed do celular e galeria)."""
+    out = []
+    for js in sorted(config.cuts_dir().rglob("*.json"), key=lambda x: -x.stat().st_mtime):
+        mp4 = js.with_suffix(".mp4")
+        if not mp4.exists():
+            continue
+        try:
+            r = json.loads(js.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        st = r.get("status", "novo")
+        if status and st != status:
+            continue
+        out.append({"path": str(mp4), "name": mp4.stem, "size_mb": round(mp4.stat().st_size / 1e6, 1),
+                    "at": mp4.stat().st_mtime, "status": st, "title": r.get("title", ""), "creator": r.get("creator", ""),
+                    "why": r.get("why", ""), "social": r.get("social") or {}, "posts": r.get("posts") or [],
+                    "duration": round(sum(b - a for a, b in r.get("segments") or [[r.get("start", 0), r.get("end", 0)]]), 1)})
+        if len(out) >= 300:
+            break
+    return out
+
+
+# ---------- postar nas redes ----------
+@app.get("/api/youtube")
+def yt_get():
+    return youtube.status()
+
+
+@app.post("/api/youtube")
+def yt_set(request: Request, data: dict):
+    _only_pc(request)
+    try:
+        if data.get("disconnect"):
+            cfg = config.load()
+            cfg.pop("youtube", None)
+            config.save(cfg)
+            return youtube.status()
+        if data.get("client_id"):
+            return youtube.set_client(data["client_id"], data.get("client_secret", ""))
+        youtube._save(**{k: v for k, v in data.items() if k in ("privacy", "category")})
+        return youtube.status()
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/youtube/auth")
+def yt_auth(request: Request):
+    from fastapi.responses import RedirectResponse
+    _only_pc(request)
+    if not youtube.status()["configured"]:
+        raise HTTPException(400, "Cole o ID do cliente e a chave secreta primeiro.")
+    return RedirectResponse(youtube.auth_url(f"http://127.0.0.1:{MAIN_PORT}/oauth/youtube"))
+
+
+@app.get("/oauth/youtube", response_class=HTMLResponse)
+def yt_callback(code: str = "", state: str = "", error: str = ""):
+    page = ("<meta name=viewport content='width=device-width,initial-scale=1'><body style='font-family:system-ui;"
+            "background:#0E1A1B;color:#E9F2EF;padding:40px;text-align:center'><h2>{}</h2><p>{}</p></body>")
+    if error:
+        return page.format("YouTube não conectado", "Você cancelou ou o Google recusou. Pode fechar esta janela.")
+    try:
+        st = youtube.finish_auth(code, state)
+        return page.format("✅ YouTube conectado", f"Canal: {st['channel'] or '—'}. Pode fechar esta janela e voltar pro CortesPro.")
+    except Exception as e:
+        return page.format("Não deu certo", str(e)[:200])
+
+
+class PostIn(BaseModel):
+    path: str
+    platform: str = "youtube"
+    publish_at: str | None = None   # "2026-12-08T19:00" (horário do PC) pra agendar
+    privacy: str | None = None      # public | unlisted | private
+    title: str | None = None
+    description: str | None = None
+
+
+@app.post("/api/post")
+def api_post(p: PostIn):
+    c = _clip_path(p.path)
+    if p.platform != "youtube":
+        raise HTTPException(400, "Postagem automática disponível pro YouTube. Pras outras redes use Copiar legenda + Baixar.")
+    if not youtube.status()["connected"]:
+        raise HTTPException(400, "Conecte o YouTube primeiro (Legenda e Marca → Redes sociais).")
+    rec = render.recipe(c) or {}
+    soc = (rec.get("social") or {}).get("shorts") or social.template(rec.get("title", ""), "", rec.get("creator", ""), c.stem)["shorts"]
+
+    def work(progress):
+        res = youtube.upload(c, p.title or soc["title"], p.description if p.description is not None else soc["caption"],
+                             soc.get("hashtags"), p.privacy, p.publish_at, progress)
+        r2 = render.recipe(c) or {}
+        render.update_recipe(c, posts=(r2.get("posts") or []) + [res])
+        return res["url"]
+    return {"job": jobs.submit("download", f"YouTube: {c.name}", work)}
 
 
 # ---------- usar no celular ----------

@@ -14,12 +14,18 @@ Abra o arquivo e clique em **Próximo** até o fim. Tudo o que o app precisa já
 
 ## O que ele faz
 
+- **CortesPro Mobile**: um app separado pro celular, que você instala pela tela inicial. Cole o link, gere tudo com 1 toque, aprove os cortes num feed estilo TikTok e poste.
+
 - **Baixa** VODs e vídeos do YouTube, Twitch, Kick, TikTok e Instagram, com o chat junto.
 - **Acha os melhores momentos** pelo áudio (gritos, risadas), pelo chat (KKKK, CLIPA, emotes) e pela fala. A IA local é opcional.
 - **Corta na vertical 1080×1920** com tela dividida (webcam + gameplay), fundo desfocado, React (segue o rosto) ou Podcast (close em quem fala).
 - **Legenda automática em português**, com fonte, cor e estilo do seu jeito, mais o logo do canal.
 - **Monitor 24/7**: grava sozinho quando seus criadores entram ao vivo e já gera os cortes.
 - **Tela de revisão** pra ajustar o tempo e corrigir a legenda antes de postar.
+- **Legendas e hashtags prontas** pra TikTok, Reels, Shorts e Facebook, com crédito ao criador.
+- **Edição automática**: gancho nos 3 primeiros segundos, zoom de impacto, emojis automáticos e corte de pausas.
+- **Posta e agenda no YouTube Shorts** sozinho, e **manda cada corte no seu Telegram**.
+- **Painel de resultados** com cortes por dia, por criador e views.
 
 ## Requisitos
 

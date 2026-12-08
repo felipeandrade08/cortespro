@@ -110,6 +110,15 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
 .groups .g{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center}.groups .g span{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
 @media (max-width:900px){.stylegrid,.rvgrid{grid-template-columns:1fr}}
 .muted{color:var(--mut);font-size:13px}.hide{display:none!important}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.toggles .chk{margin-top:8px}
+.netgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.netgrid h3{font-size:15px;margin:0 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.kpi{background:rgba(19,35,37,.86);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px}
+.kpi b{display:block;font-size:34px;font-stretch:80%;font-weight:800;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:140px}.bars div{flex:1;background:var(--hl);border-radius:5px 5px 0 0;min-height:2px}.bars div.zero{background:var(--line)}
+.days{display:flex;gap:6px;font-size:11px;color:var(--mut);margin-top:6px}.days span{flex:1;text-align:center}
+.trow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.trow:first-child{border-top:0}
+.copybox{background:rgba(9,18,19,.7);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;white-space:pre-wrap;font-size:14px;margin:6px 0 10px;max-height:240px;overflow:auto}
+@media (max-width:760px){.toggles,.netgrid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
 
 /* monitor */
 .switch{width:48px;height:28px;border-radius:14px;background:var(--line);position:relative;cursor:pointer;flex:0 0 auto;transition:background .2s;border:0;padding:0}
@@ -146,7 +155,7 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
   .logo{padding:0;flex:1}.logo img{height:30px}
   .menubtn{display:block;font-size:22px;line-height:1;padding:4px 12px;border-color:var(--line)}
   .spacer,#enc,.disk,.nav .k,.nav .lbl{display:none}
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);gap:0;
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);gap:0;
     background:rgba(10,20,21,.97);border-top:1px solid var(--line);padding:6px 4px max(6px,env(safe-area-inset-bottom))}
   .nav{flex-direction:column;gap:3px;padding:6px 2px;border-radius:10px;justify-content:center;font-size:11.5px}
   .nav .short{display:block}.nav .ico{width:23px;height:23px}
@@ -180,6 +189,7 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
   <div class="nav" data-tab="cortes" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.2 8.4 19 17M8.2 15.6 19 7"/></svg><span class="lbl">Gerar Cortes</span><span class="short">Cortes</span> <span class="k">2</span></div>
   <div class="nav" data-tab="monitor" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14M19 19a10 10 0 0 0 0-14"/></svg><span class="lbl">Monitor de Lives</span><span class="short">Monitor</span> <span class="k">3</span></div>
   <div class="nav" data-tab="arquivos" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span class="lbl">Meus Cortes</span><span class="short">Galeria</span> <span class="k">4</span></div>
+  <div class="nav" data-tab="painel" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lbl">Painel</span><span class="short">Painel</span> <span class="k">6</span></div>
   <div class="nav" data-tab="estilo" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 6l5 12M5.8 14h6.4M15 18v-6.5a2.5 2.5 0 0 1 5 0V18M15 15h5"/></svg><span class="lbl">Legenda e Marca</span><span class="short">Estilo</span> <span class="k">5</span></div>
   </nav>
   <div class="spacer"></div>
@@ -248,7 +258,19 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
       <div class="row">
         <div><label>Qualidade</label><div class="pills" data-group="quality"><span class="pill" data-v="maxima">Máxima</span><span class="pill on" data-v="alta">Alta</span><span class="pill" data-v="rapida">Rápida</span></div></div>
         <div><label>Legenda automática (Whisper)</label><div class="pills" data-group="captions"><span class="pill on" data-v="1">Com legenda</span><span class="pill" data-v="">Sem legenda</span></div></div>
-        <div><label>@ marca d'água (opcional)</label><input id="handle" placeholder="@seucanal"></div>
+        <div><label>@ marca d'água (opcional)</label><input id="handle" placeholder="usa o @ do modelo de marca"></div>
+      </div>
+      <label>Edição automática</label>
+      <div class="toggles">
+        <label class="chk"><input type="checkbox" id="e_hook" checked> Gancho: melhor momento nos 3 primeiros segundos</label>
+        <label class="chk"><input type="checkbox" id="e_zoom" checked> Zoom de impacto no momento alto</label>
+        <label class="chk"><input type="checkbox" id="e_emojis" checked> Emojis automáticos</label>
+        <label class="chk"><input type="checkbox" id="e_cut"> Tirar pausas longas</label>
+        <label class="chk"><input type="checkbox" id="e_tg" checked> Mandar no Telegram quando ficar pronto</label>
+      </div>
+      <div class="row">
+        <div><label>Modelo de marca</label><select id="r_preset"></select></div>
+        <div><label>Criador da live (crédito nas legendas das redes)</label><input id="r_creator" placeholder="detectado no download"></div>
       </div>
       <button class="go" onclick="renderSel()">Gerar cortes selecionados</button>
     </div>
@@ -284,11 +306,17 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
         <div><label>Layout</label><select id="cf_layout"><option value="dividida">Tela dividida (webcam)</option><option value="desfocado">Fundo desfocado</option><option value="vertical">Recorte vertical</option><option value="react">React: segue o rosto</option><option value="podcast">Podcast: close em quem fala</option></select></div>
         <div><label>Webcam no corte</label><select id="cf_campos"><option value="cima">Em cima</option><option value="baixo">Embaixo</option></select></div>
         <div><label>Webcam na live</label><select id="cf_camcorner"><option value="auto">Detectar (rosto)</option><option value="cima-esq">Sup. esquerdo</option><option value="cima-dir">Sup. direito</option><option value="baixo-esq">Inf. esquerdo</option><option value="baixo-dir">Inf. direito</option></select></div>
-        <div><label>@ marca d'água</label><input id="cf_handle" placeholder="@seucanal"></div>
+        <div><label>@ marca d'água</label><input id="cf_handle" placeholder="usa o do modelo"></div>
+        <div><label>Modelo de marca</label><select id="cf_preset"></select></div>
       </div>
       <div style="display:flex;gap:24px;flex-wrap:wrap">
         <label class="chk"><input type="checkbox" id="cf_captions" checked> Legenda automática (Whisper)</label>
         <label class="chk"><input type="checkbox" id="cf_chat" checked> 💬 Gravar o chat e usar pra achar os picos</label>
+        <label class="chk"><input type="checkbox" id="cf_hook" checked> Gancho nos 3 primeiros segundos</label>
+        <label class="chk"><input type="checkbox" id="cf_zoom" checked> Zoom de impacto</label>
+        <label class="chk"><input type="checkbox" id="cf_emojis" checked> Emojis automáticos</label>
+        <label class="chk"><input type="checkbox" id="cf_cut"> Tirar pausas longas</label>
+        <label class="chk"><input type="checkbox" id="cf_notify" checked> Mandar no Telegram</label>
         <label class="chk"><input type="checkbox" id="cf_keep"> Manter a gravação bruta (ocupa muito disco; desmarcado = só cortes)</label>
         <label class="chk"><input type="checkbox" id="cf_enabled" checked> Ativo</label>
       </div>
@@ -318,11 +346,26 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
     </div>
   </section>
 
+  <!-- PAINEL -->
+  <section id="painel" class="hide">
+    <div class="kpis"><div class="kpi"><b id="k_week">0</b><span>cortes nos últimos 7 dias</span></div><div class="kpi"><b id="k_total">0</b><span>cortes no total</span></div>
+      <div class="kpi"><b id="k_posted">0</b><span>postagens</span></div><div class="kpi"><b id="k_views">–</b><span>views no YouTube</span></div></div>
+    <div class="card" style="margin-top:18px"><h2>Cortes por dia</h2><div class="bars" id="bars"></div><div class="days" id="days"></div></div>
+    <div class="row" style="align-items:stretch;margin-top:18px">
+      <div class="card"><h2>Mais vistos no YouTube</h2><div id="ptop" class="muted">Poste pelo CortesPro pra ver as views aqui.</div></div>
+      <div class="card"><h2>Por criador</h2><div id="pcreator" class="muted">Sem cortes ainda.</div></div>
+    </div>
+  </section>
+
   <!-- LEGENDA E MARCA -->
   <section id="estilo" class="hide">
     <div class="card stylegrid">
       <div>
-        <h2>Legenda</h2>
+        <h2>Modelo de marca</h2>
+        <div class="row"><div><select id="pr_sel" aria-label="Modelo de marca"></select></div>
+          <div class="fit"><button onclick="newPreset()">Novo modelo</button></div><div class="fit"><button class="danger" onclick="delPreset()">Apagar</button></div></div>
+        <div class="muted" style="margin-top:6px">Um modelo por canal: cada um tem legenda, logo e @ próprios. O selecionado é o padrão dos cortes.</div>
+        <h2 style="margin-top:24px">Legenda</h2>
         <label>Fonte</label><select id="st_font"></select>
         <label>Estilo</label>
         <div class="pills" data-group="st_mode"><span class="pill on" data-v="destaque">Destaque: a palavra falada cresce</span><span class="pill" data-v="classico">Clássico: frase inteira</span><span class="pill" data-v="palavra">Uma palavra por vez</span></div>
@@ -348,7 +391,11 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
           <div><label>Tamanho <span class="muted" id="lg_size_v"></span></label><input type="range" id="lg_size" min="0.06" max="0.4" step="0.01"></div>
           <div><label>Opacidade <span class="muted" id="lg_op_v"></span></label><input type="range" id="lg_op" min="0.2" max="1" step="0.05"></div>
         </div>
-        <button class="go" onclick="saveBrand()">Salvar como padrão</button>
+        <div class="row">
+          <div><label>@ do canal (marca d'água)</label><input id="br_handle" placeholder="@seucanal"></div>
+          <div><label>Hashtags fixas (em todas as legendas das redes)</label><input id="br_tags" placeholder="#meucanal #cortes"></div>
+        </div>
+        <button class="go" onclick="saveBrand()">Salvar modelo</button>
         <div class="muted" style="margin-top:8px">Vale pros cortes manuais e pros do Monitor 24/7.</div>
       </div>
       <div class="prevcol">
@@ -357,13 +404,22 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
         <div class="muted" id="stprevmsg">A prévia usa o mesmo motor do corte final.</div>
       </div>
     </div>
+    <div class="card" style="margin-top:18px">
+      <h2>Redes sociais</h2>
+      <div class="netgrid">
+        <div><h3>Telegram</h3><div id="pc_tg" class="muted">…</div></div>
+        <div><h3>YouTube</h3><div id="pc_yt" class="muted">…</div></div>
+      </div>
+      <p class="muted" style="margin-top:14px">TikTok, Instagram e Facebook só liberam postagem automática pra apps aprovados por eles. Pra essas, cada corte já vem com a legenda e as hashtags prontas: use <b>Legendas</b> na galeria ou o CortesPro Mobile.</p>
+    </div>
   </section>
 
+  <!-- REDES (fica dentro da aba Legenda e Marca) -->
   <!-- CELULAR -->
   <div id="phonebox" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="phtitle">
     <div class="modalbox narrow">
       <div class="mhead"><h2 id="phtitle">Usar no celular</h2><button onclick="$('#phonebox').classList.add('hide')">Fechar</button></div>
-      <p class="muted">Controle o CortesPro pelo celular: escolha vídeos, gere cortes e baixe direto no celular pra postar. O trabalho pesado continua no PC, que precisa ficar ligado com o CortesPro aberto.</p>
+      <p class="muted">Abre o <b>CortesPro Mobile</b>: cole um link e gere tudo com 1 toque, aprove os cortes num feed estilo TikTok, copie as legendas de cada rede, poste e baixe direto no celular. O trabalho pesado continua no PC, que precisa ficar ligado com o CortesPro aberto.</p>
       <label class="chk"><input type="checkbox" id="ph_on"> Permitir acesso pelo celular nesta rede Wi-Fi</label>
       <div id="ph_body" class="hide">
         <div class="qrwrap"><div id="ph_qr"></div>
@@ -374,6 +430,15 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
         <button onclick="phoneNewToken()">Desconectar todos os celulares (gerar novo código)</button>
       </div>
       <div id="ph_noip" class="muted hide">Não encontrei a rede Wi-Fi deste PC. Confira se ele está conectado a um roteador.</div>
+    </div>
+  </div>
+
+  <!-- LEGENDAS DAS REDES -->
+  <div id="socbox" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="soctitle">
+    <div class="modalbox narrow">
+      <div class="mhead"><h2 id="soctitle">Legendas e postagem</h2><button onclick="$('#socbox').classList.add('hide')">Fechar</button></div>
+      <div class="pills" id="socnets" style="margin:12px 0"></div>
+      <div id="socbody"></div>
     </div>
   </div>
 
@@ -405,12 +470,12 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
 </main>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const titles={baixar:'Baixar Mídia',cortes:'Estúdio de Cortes',monitor:'Monitoramento 24/7',arquivos:'Meus Cortes',estilo:'Legenda e Marca'};
+const titles={baixar:'Baixar Mídia',cortes:'Estúdio de Cortes',monitor:'Monitoramento 24/7',arquivos:'Meus Cortes',estilo:'Legenda e Marca',painel:'Painel de resultados'};
 let found=[], watching=new Set();
 
 $$('.nav').forEach(n=>n.onclick=()=>{$$('.nav').forEach(x=>x.classList.remove('on'));n.classList.add('on');
   Object.keys(titles).forEach(t=>$('#'+t).classList.toggle('hide',t!==n.dataset.tab));$('#htitle').textContent=titles[n.dataset.tab];
-  if(n.dataset.tab==='cortes'){loadSources();aiInfo();} if(n.dataset.tab==='arquivos')loadFiles(); if(n.dataset.tab==='monitor')loadMon(); if(n.dataset.tab==='estilo')loadBrand();
+  if(n.dataset.tab==='cortes'){loadSources();aiInfo();} if(n.dataset.tab==='arquivos')loadFiles(); if(n.dataset.tab==='monitor')loadMon(); if(n.dataset.tab==='estilo')loadBrand(); if(n.dataset.tab==='painel')loadPainel(); if(n.dataset.tab==='cortes')fillPresets('#r_preset','');
   if(location.hash!=='#'+n.dataset.tab)history.replaceState(null,'','#'+n.dataset.tab);
   document.body.classList.remove('menuopen');window.scrollTo(0,0);});
 $$('.nav').forEach(n=>n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.click();}}));
@@ -478,20 +543,21 @@ function showClips(){$('#results').classList.remove('hide');
 function preview(i){const v=$('#player');const s=parse($(`[data-k=start][data-i="${i}"]`).value),e=parse($(`[data-k=end][data-i="${i}"]`).value);
   v.currentTime=s;v.play();v.ontimeupdate=()=>{if(v.currentTime>=e){v.pause();v.ontimeupdate=null}};v.scrollIntoView({behavior:'smooth',block:'center'});}
 async function renderSel(){const clips=$$('#clips input[type=checkbox]:checked').map(c=>{const i=c.dataset.i;
-  return {start:parse($(`[data-k=start][data-i="${i}"]`).value),end:parse($(`[data-k=end][data-i="${i}"]`).value),title:$(`[data-k=title][data-i="${i}"]`).value}});
+  const f=found[i]||{};return {start:parse($(`[data-k=start][data-i="${i}"]`).value),end:parse($(`[data-k=end][data-i="${i}"]`).value),title:$(`[data-k=title][data-i="${i}"]`).value,peak:f.peak,quote:f.quote||''}});
   if(!clips.length)return;
   const r=await api('/api/render',{path:$('#src').value,clips,layout:pick('layout'),cam_pos:$('#campos').value,cam_corner:$('#camcorner').value,
-    quality:pick('quality'),captions:!!pick('captions'),handle:$('#handle').value.trim()});r.jobs.forEach(j=>watching.add(j));}
+    quality:pick('quality'),captions:!!pick('captions'),handle:$('#handle').value.trim(),preset:$('#r_preset').value||null,creator:$('#r_creator').value.trim(),
+    hook:$('#e_hook').checked,zoom:$('#e_zoom').checked,emojis:$('#e_emojis').checked,cut_silence:$('#e_cut').checked,notify:$('#e_tg').checked});r.jobs.forEach(j=>watching.add(j));}
 
 let bust=Date.now();
 async function loadFiles(){const f=await api('/api/files');
   $('#cutlist').innerHTML=f.cuts.map(x=>`<div class="file"><input type="checkbox" class="sel" data-p="${esc(x.path)}" onchange="selCount()" aria-label="Selecionar">
     <video src="/media?path=${encodeURIComponent(x.path)}&v=${bust}" controls preload="metadata"></video>
     <div class="fname">${esc(x.name)}</div><span class="muted">${x.size_mb} MB</span>
-    <div class="facts"><a class="dl" href="/media?path=${encodeURIComponent(x.path)}&download=1" download>Baixar</a><button data-act="review" data-p="${esc(x.path)}">Revisar</button><button class="danger" data-act="del" data-p="${esc(x.path)}">Apagar</button></div></div>`).join('')
+    <div class="facts"><a class="dl" href="/media?path=${encodeURIComponent(x.path)}&download=1" download>Baixar</a><button data-act="soc" data-p="${esc(x.path)}">Legendas</button><button data-act="review" data-p="${esc(x.path)}">Revisar</button><button class="danger" data-act="del" data-p="${esc(x.path)}">Apagar</button></div></div>`).join('')
     ||'<span class="muted">Nenhum corte ainda. Gere cortes na aba Gerar Cortes ou ligue o Monitor 24/7.</span>';selCount();}
 $('#cutlist').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;
-  if(b.dataset.act==='review')openReview(b.dataset.p);else deleteOne(b.dataset.p);});
+  if(b.dataset.act==='review')openReview(b.dataset.p);else if(b.dataset.act==='soc')openSoc(b.dataset.p);else deleteOne(b.dataset.p);});
 const selected=()=>$$('#cutlist .sel:checked').map(c=>c.dataset.p);
 function selCount(){const n=selected().length;$('#selcount').textContent=n?`${n} selecionado(s)`:'';}
 function selAll(){const all=$$('#cutlist .sel');const on=all.some(c=>!c.checked);all.forEach(c=>c.checked=on);selCount();}
@@ -527,7 +593,9 @@ async function rerender(){const s=+$('#rv_s').value,e=+$('#rv_e').value;if(e-s<3
 
 // ---------- legenda e marca ----------
 let brand=null,prevTimer=null;
-async function loadBrand(){brand=await api('/api/brand');const st=brand.style;
+async function fillPresets(sel,cur){try{const b=await api('/api/brand');$(sel).innerHTML=(sel==='#pr_sel'?'':'<option value="">Modelo ativo ('+esc(b.active)+')</option>')+
+  b.presets.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');if(sel==='#pr_sel')$(sel).value=b.active;}catch{}}
+async function loadBrand(){brand=await api('/api/brand');const st=brand.style;fillPresets('#pr_sel');$('#br_handle').value=brand.handle||'';$('#br_tags').value=brand.hashtags_fixas||'';loadNets();
   $('#st_font').innerHTML=brand.fonts.map(f=>`<option value="${f.id}">${esc(f.label)}</option>`).join('');
   $('#st_font').value=st.font;setPill('st_mode',st.mode);$('#st_color').value=st.color;$('#st_highlight').value=st.highlight;
   $('#st_size').value=st.size;$('#st_outline').value=st.outline;$('#st_position').value=st.position;$('#st_words').value=String(st.words);$('#st_upper').checked=st.upper;
@@ -542,7 +610,7 @@ function curLogo(){return {pos:$('#lg_pos').value,size:+$('#lg_size').value,opac
 function labels(){$('#st_size_v').textContent=$('#st_size').value+' px';$('#st_outline_v').textContent=$('#st_outline').value;
   $('#lg_size_v').textContent=Math.round($('#lg_size').value*100)+'%';$('#lg_op_v').textContent=Math.round($('#lg_op').value*100)+'%';}
 function preview(){clearTimeout(prevTimer);prevTimer=setTimeout(async()=>{labels();
-  if(brand&&brand.logo)await api('/api/brand',{logo:curLogo()});
+  if(brand&&brand.logo)await api('/api/brand',{preset:brand.name,logo:curLogo()});
   const src=($('#src')&&$('#src').value)||null;
   const r=await fetch('/api/brand/preview',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({style:curStyle(),src,layout:'desfocado',title:'Título do corte',handle:'@seucanal'})});
@@ -551,11 +619,64 @@ function preview(){clearTimeout(prevTimer);prevTimer=setTimeout(async()=>{labels
 $('#estilo').addEventListener('input',e=>{if(e.target.id!=='logoup')preview();});
 $('#estilo').addEventListener('change',e=>{if(e.target.id!=='logoup')preview();});
 $('[data-group=st_mode]').addEventListener('click',()=>setTimeout(preview,0));
-async function saveBrand(){brand=await api('/api/brand',{style:curStyle(),...(brand.logo?{logo:curLogo()}:{})});alert('Estilo salvo. Os próximos cortes já saem assim.');}
+async function saveBrand(){brand=await api('/api/brand',{preset:brand.name,style:curStyle(),handle:$('#br_handle').value,hashtags_fixas:$('#br_tags').value,...(brand.logo?{logo:curLogo()}:{})});
+  alert(`Modelo "${brand.name}" salvo. Os próximos cortes já saem assim.`);}
+$('#pr_sel').onchange=async e=>{await api('/api/brand/preset',{action:'activate',name:e.target.value});loadBrand();};
+async function newPreset(){const n=prompt('Nome do novo modelo (ex: nome do canal). Ele começa como cópia do atual.');if(!n)return;
+  await api('/api/brand/preset',{action:'create',name:n});loadBrand();}
+async function delPreset(){if(!confirm(`Apagar o modelo "${brand.name}"?`))return;await api('/api/brand/preset',{action:'delete',name:brand.name});loadBrand();}
+// ---------- redes (PC) ----------
+async function loadNets(){
+  const t=await api('/api/telegram');const tg=$('#pc_tg');
+  if(t.connected)tg.innerHTML=`✅ Conectado ao @${esc(t.bot)}. Os cortes prontos chegam lá com a legenda do <select id="tgnet" style="width:auto;display:inline-block;padding:3px 6px">${['tiktok','reels','shorts','facebook'].map(k=>`<option ${k===t.platform?'selected':''}>${k}</option>`).join('')}</select>.
+    <div class="row" style="margin-top:10px"><button onclick="api('/api/telegram',{test:true}).then(()=>alert('Mensagem de teste enviada'))">Mandar teste</button><button onclick="api('/api/telegram',{enabled:${!t.enabled}}).then(loadNets)">${t.enabled?'Pausar envios':'Retomar envios'}</button><button class="danger" onclick="if(confirm('Desconectar o Telegram?'))api('/api/telegram',{disconnect:true}).then(loadNets)">Desconectar</button></div>`;
+  else if(t.configured)tg.innerHTML=`Falta 1 passo: abra <a href="${esc(t.link)}" target="_blank" style="color:var(--hl)">@${esc(t.bot)}</a> no Telegram e toque em <b>Iniciar</b>. <button onclick="loadNets()">Já toquei</button>`;
+  else tg.innerHTML=`Receba cada corte pronto no Telegram. No Telegram, fale com o <b>@BotFather</b>, mande <b>/newbot</b> e cole o token aqui:
+    <div class="row" style="margin-top:8px"><input id="tgtok" placeholder="123456:ABC..."><button class="fit pri" onclick="api('/api/telegram',{token:$('#tgtok').value}).then(loadNets)">Conectar</button></div>`;
+  const sel=$('#tgnet');if(sel)sel.onchange=e=>api('/api/telegram',{platform:e.target.value});
+  const y=await api('/api/youtube');const yt=$('#pc_yt');
+  if(y.connected)yt.innerHTML=`✅ Conectado${y.channel?' ao canal <b>'+esc(y.channel)+'</b>':''}. Poste e agende pelo botão <b>Legendas</b> de cada corte.
+    <div class="row" style="margin-top:10px"><div><label>Visibilidade padrão</label><select id="ytpriv"><option value="public">Público</option><option value="unlisted">Não listado</option><option value="private">Privado</option></select></div>
+    <div class="fit"><button class="danger" onclick="if(confirm('Desconectar o YouTube?'))api('/api/youtube',{disconnect:true}).then(loadNets)">Desconectar</button></div></div>`;
+  else if(y.configured)yt.innerHTML=`Chave salva. Agora autorize sua conta: <button class="pri" onclick="window.open('/api/youtube/auth','_blank');setTimeout(loadNets,20000)">Conectar YouTube</button> <button onclick="loadNets()">Já autorizei</button>`;
+  else yt.innerHTML=`Pra postar e agendar Shorts sozinho, crie uma chave grátis no Google (uns 10 min):
+    <ol style="padding-left:18px;color:var(--txt);margin:8px 0"><li>console.cloud.google.com → novo projeto → ative a <b>YouTube Data API v3</b>.</li><li>Tela de consentimento OAuth: Externo, com seu e-mail de testador.</li><li>Credenciais → ID do cliente OAuth → <b>App para computador</b>.</li></ol>
+    <div class="row"><input id="ytid" placeholder="ID do cliente (...apps.googleusercontent.com)"><input id="ytsec" placeholder="Chave secreta do cliente"></div>
+    <button class="pri" style="margin-top:8px" onclick="api('/api/youtube',{client_id:$('#ytid').value,client_secret:$('#ytsec').value}).then(loadNets)">Salvar chave</button>`;
+  const pv=$('#ytpriv');if(pv){pv.value=y.privacy||'public';pv.onchange=e=>api('/api/youtube',{privacy:e.target.value});}}
+// ---------- legendas das redes (galeria) ----------
+const NETS={tiktok:'TikTok',reels:'Reels',shorts:'Shorts',facebook:'Facebook'};
+let soc=null;
+async function openSoc(path,net){const all=await api('/api/clips');soc=all.find(c=>c.path===path);net=net||'tiktok';
+  if(!soc)return;$('#socbox').classList.remove('hide');
+  $('#socnets').innerHTML=Object.entries(NETS).map(([k,v])=>`<span class="pill ${k===net?'on':''}" onclick="openSoc(soc.path,'${k}')">${v}</span>`).join('');
+  const s=soc.social[net];
+  if(!s){$('#socbody').innerHTML='<p class="muted">Este corte foi feito numa versão antiga, sem legendas das redes. Use Revisar → Regerar.</p>';return;}
+  const full=net==='shorts'?`${s.title}\n\n${s.caption}`:s.caption;
+  let yt={connected:false},tg={connected:false};try{[yt,tg]=await Promise.all([api('/api/youtube'),api('/api/telegram')]);}catch{}
+  const d=new Date(Date.now()+3600e3);d.setMinutes(0);const when=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  $('#socbody').innerHTML=`${net==='shorts'?`<label>Título</label><div class="copybox">${esc(s.title)}</div>`:''}<label>${net==='shorts'?'Descrição':'Legenda'}</label><div class="copybox">${esc(s.caption)}</div>
+    <div class="row"><button class="pri" id="soccopy">Copiar</button><a class="dl" style="display:grid;place-items:center;padding:10px" href="/media?path=${encodeURIComponent(soc.path)}&download=1" download>Baixar vídeo</a></div>
+    ${soc.posts.length?`<p class="muted">Já postado: ${soc.posts.map(p=>`<a href="${esc(p.url)}" target="_blank" style="color:var(--hl)">${esc(p.platform)}</a>`).join(', ')}</p>`:''}
+    <h3 style="margin:18px 0 8px;font-size:15px">Postar</h3>
+    ${yt.connected?`<div class="row"><button class="pri" onclick="postNow()">Postar no YouTube agora</button><div><input type="datetime-local" id="socwhen" value="${when}"></div><button onclick="postNow($('#socwhen').value)">Agendar</button></div>`
+      :'<p class="muted">Conecte o YouTube em Legenda e Marca → Redes sociais pra postar e agendar daqui.</p>'}
+    ${tg.connected?`<button style="margin-top:8px" onclick="api('/api/telegram/send',{path:soc.path}).then(r=>{watching.add(r.job);alert('Enviando pro Telegram…')})">Mandar no Telegram</button>`:''}
+    ${soc.social._ai?`<p class="muted">Textos escritos pela IA (${esc(soc.social._ai)}).</p>`:''}`;
+  $('#soccopy').onclick=()=>navigator.clipboard.writeText(full).then(()=>alert('Copiado!'));}
+async function postNow(when){const r=await api('/api/post',{path:soc.path,platform:'youtube',publish_at:when||null});watching.add(r.job);
+  $('#socbox').classList.add('hide');alert(when?'Agendando no YouTube… acompanhe na fila.':'Enviando pro YouTube… acompanhe na fila.');}
+// ---------- painel (PC) ----------
+async function loadPainel(){const p=await api('/api/painel');$('#k_week').textContent=p.week;$('#k_total').textContent=p.total;$('#k_posted').textContent=p.posted;
+  $('#k_views').textContent=p.views?p.views.toLocaleString('pt-BR'):'–';const mx=Math.max(1,...p.per_day.map(d=>d.n));
+  $('#bars').innerHTML=p.per_day.map(d=>`<div class="${d.n?'':'zero'}" style="height:${Math.max(2,d.n/mx*100)}%" title="${d.day}: ${d.n}"></div>`).join('');
+  $('#days').innerHTML=p.per_day.map(d=>`<span>${d.day}</span>`).join('');
+  if(p.top.length)$('#ptop').innerHTML=p.top.map(t=>`<div class="trow"><a href="${esc(t.url)}" target="_blank" style="color:var(--txt)">${esc(t.name)}</a><b>${t.views.toLocaleString('pt-BR')} views</b></div>`).join('');
+  if(p.by_creator.length)$('#pcreator').innerHTML=p.by_creator.map(([n,k])=>`<div class="trow"><span>${esc(n)}</span><b>${k}</b></div>`).join('');}
 $('#logoup').onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append('file',f);
-  const r=await fetch('/api/brand/logo',{method:'POST',body:fd});if(!r.ok){alert((await r.json()).detail||'Imagem inválida');return;}
+  const r=await fetch('/api/brand/logo?preset='+encodeURIComponent(brand.name),{method:'POST',body:fd});if(!r.ok){alert((await r.json()).detail||'Imagem inválida');return;}
   brand=await r.json();e.target.value='';logoUI();};
-async function removeLogo(){brand=await api('/api/brand',{logo:null});logoUI();}
+async function removeLogo(){brand=await api('/api/brand',{preset:brand.name,logo:null});logoUI();}
 
 async function poll(){try{const js=await api('/api/jobs');
   $('#jobs').innerHTML=js.length?js.slice(0,12).map(j=>`<div class="job ${j.status}"><div class="top"><b>${{download:'Download',analyze:'Análise',render:'Corte',auto:'Auto-corte'}[j.kind]}: ${esc(j.label)}</b><span>${j.status}</span></div>
@@ -594,12 +715,14 @@ function editCreator(id){const c=mon.creators.find(x=>x.id===id)||{block_min:15,
   $('#cf_channel').value=c.url||c.channel||'';$('#cf_platform').value=c.platform;$('#cf_name').value=id?c.name:'';
   $('#cf_block').value=String(c.block_min);$('#cf_cuts').value=c.cuts_per_block;$('#cf_len').value=c.clip_len;$('#cf_quality').value=c.quality;
   $('#cf_layout').value=c.layout;$('#cf_campos').value=c.cam_pos;$('#cf_camcorner').value=c.cam_corner;$('#cf_handle').value=c.handle||'';
-  $('#cf_captions').checked=c.captions;$('#cf_chat').checked=c.chat!==false;$('#cf_keep').checked=c.keep_raw;$('#cf_enabled').checked=c.enabled;
+  $('#cf_captions').checked=c.captions;$('#cf_chat').checked=c.chat!==false;$('#cf_hook').checked=c.hook!==false;$('#cf_zoom').checked=c.zoom!==false;
+  $('#cf_emojis').checked=c.emojis!==false;$('#cf_cut').checked=!!c.cut_silence;$('#cf_notify').checked=c.notify!==false;fillPresets('#cf_preset',c.preset||'');$('#cf_keep').checked=c.keep_raw;$('#cf_enabled').checked=c.enabled;
   $('#cform').classList.remove('hide');$('#cform').scrollIntoView({behavior:'smooth'});$('#cf_channel').focus();}
 async function saveCreator(){const b={id:$('#cf_id').value||undefined,channel:$('#cf_channel').value.trim(),platform:$('#cf_platform').value,name:$('#cf_name').value.trim(),
   block_min:+$('#cf_block').value,cuts_per_block:+$('#cf_cuts').value,clip_len:+$('#cf_len').value,quality:$('#cf_quality').value,layout:$('#cf_layout').value,
   cam_pos:$('#cf_campos').value,cam_corner:$('#cf_camcorner').value,handle:$('#cf_handle').value.trim(),captions:$('#cf_captions').checked,chat:$('#cf_chat').checked,
-  keep_raw:$('#cf_keep').checked,enabled:$('#cf_enabled').checked};
+  keep_raw:$('#cf_keep').checked,enabled:$('#cf_enabled').checked,hook:$('#cf_hook').checked,zoom:$('#cf_zoom').checked,emojis:$('#cf_emojis').checked,
+  cut_silence:$('#cf_cut').checked,notify:$('#cf_notify').checked,preset:$('#cf_preset').value};
   if(!b.channel)return alert('Informe o canal');mon=await api('/api/monitor/creator',b);renderMon();$('#cform').classList.add('hide');}
 setInterval(()=>{if(!$('#monitor').classList.contains('hide'))loadMon()},3000);
 async function aiInfo(){let a;try{a=await api('/api/ai');}catch{return}

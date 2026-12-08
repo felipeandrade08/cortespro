@@ -45,7 +45,7 @@ def lan_ip() -> str | None:
 
 def url() -> str | None:
     ip = lan_ip()
-    return f"http://{ip}:{PORT}/?t={settings()['token']}" if ip else None
+    return f"http://{ip}:{PORT}/m/?t={settings()['token']}" if ip else None
 
 
 def qr_svg(text: str) -> str:

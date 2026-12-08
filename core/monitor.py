@@ -46,6 +46,12 @@ DEFAULT_CREATOR = {
     "chat": True,  # grava o chat e usa pra achar os melhores momentos
     "mode": "hibrido",  # rapido | hibrido | completo (lê a fala de cada bloco)
     "priorities": "",   # "o que procurar" deste criador
+    "preset": "",       # modelo de marca ("" = o ativo)
+    "hook": True,       # gancho nos 3 primeiros segundos
+    "cut_silence": False,
+    "zoom": True,       # zoom de impacto no pico
+    "emojis": True,     # emojis automáticos
+    "notify": True,     # mandar no Telegram
 }
 
 
@@ -398,14 +404,19 @@ class Recorder:
             for i, pk in enumerate(picks):
                 base = 20 + i * 80 / len(picks)
                 stamp = datetime.now().strftime("%Y%m%d_%H%M")
-                style, logo = render.saved_brand()
+                from . import marca, notify
+                bm = marca.get(c.get("preset") or None)
                 out = render.render_clip(
                     seg, pk["start"], pk["end"], layout=c["layout"], cam_pos=c["cam_pos"],
                     cam_corner=c["cam_corner"], quality=c["quality"], captions=c["captions"],
-                    handle=c["handle"], out_dir=out_dir, style=style, logo=logo,
-                    title=pk.get("title", ""),
+                    handle=c["handle"] or bm["handle"], out_dir=out_dir, style=bm["style"], logo=bm["logo"],
+                    title=pk.get("title", ""), peak=pk.get("peak"), quote=pk.get("quote", ""), creator=c["name"],
+                    hook=c.get("hook", True), cut_silence=c.get("cut_silence", False), zoom=c.get("zoom", True),
+                    emojis=c.get("emojis", True),
                     out_name=f"{_safe(c['name'])}_{stamp}_{seg.stem}_top{pk['rank']}",
                     progress=lambda p, m, b=base: progress(b + p * 0.8 / len(picks), f"Corte {i + 1}/{len(picks)}: {m}"))
+                if c.get("notify", True):
+                    notify.clip_ready(out)
                 outs.append(str(out))
             if not c["keep_raw"]:
                 seg.unlink(missing_ok=True)

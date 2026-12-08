@@ -66,6 +66,13 @@ def download(url: str, mode: str = "video", max_height: int | None = None,
 
     title = _safe_name(info.get("title") or info.get("id", "video"))
     out = finalize(src, title, mode, progress)
+    try:  # quem é o criador (vai no crédito das legendas das redes)
+        import json as _json
+        out.with_name(out.stem + ".meta.json").write_text(_json.dumps({
+            "title": info.get("title"), "creator": info.get("uploader") or info.get("channel") or "",
+            "url": url, "platform": info.get("extractor_key", "")}, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
     if with_chat and mode != "audio" and any(d in url for d in ("twitch.tv", "youtube.com", "youtu.be")):
         progress(99, "Procurando o chat do VOD…")
         try:
@@ -114,3 +121,13 @@ def _unique(p: Path) -> Path:
         if not c.exists():
             return c
         i += 1
+
+
+def meta(video: str | Path) -> dict:
+    """Informações salvas no download (título original, criador, link)."""
+    import json as _json
+    p = Path(video)
+    try:
+        return _json.loads(p.with_name(p.stem + ".meta.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {}

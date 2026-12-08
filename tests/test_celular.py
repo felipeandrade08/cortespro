@@ -44,7 +44,7 @@ try:
 
     print("3) Celular com o código do QR")
     r = cel.get(f"/?t={token}")
-    ok(r.status_code == 303 and r.headers["location"] == "/" and "cp_t=" in r.headers.get("set-cookie", ""),
+    ok(r.status_code == 303 and r.headers["location"] in ("/", "/m/") and "cp_t=" in r.headers.get("set-cookie", ""),
        "QR válido: guarda o cookie e limpa o endereço")
     cel.cookies.set("cp_t", token)
     ok(cel.get("/").status_code == 200 and cel.get("/api/files").status_code == 200, "com o cookie: usa o app")
