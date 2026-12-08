@@ -31,6 +31,8 @@ from pydantic import BaseModel
 
 from core import __version__, chat, config, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
 
+config.ensure_ffmpeg_on_path()
+
 @asynccontextmanager
 async def _lifespan(_app):
     monitor.start()

@@ -98,6 +98,23 @@ def ffmpeg_bin() -> str:
     return exe
 
 
+def ffmpeg_dir() -> str:
+    """Pasta do ffmpeg que o app usa (pra passar ao yt-dlp e pôr no PATH)."""
+    return str(Path(ffmpeg_bin()).parent)
+
+
+def ensure_ffmpeg_on_path() -> None:
+    """Na versão instalada o ffmpeg fica dentro da pasta do app, fora do PATH do Windows.
+    Bibliotecas que procuram o ffmpeg sozinhas (yt-dlp) passam a encontrar ele."""
+    try:
+        d = ffmpeg_dir()
+    except RuntimeError:
+        return
+    parts = os.environ.get("PATH", "").split(os.pathsep)
+    if d not in parts:
+        os.environ["PATH"] = d + os.pathsep + os.environ.get("PATH", "")
+
+
 def ffprobe_bin() -> str:
     exe = _local("ffprobe") or shutil.which("ffprobe")
     if not exe:

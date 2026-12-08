@@ -44,6 +44,7 @@ def download(url: str, mode: str = "video", max_height: int | None = None,
 
     opts = {
         "format": fmt,
+        "ffmpeg_location": config.ffmpeg_dir(),  # ffmpeg que vem com o app (fora do PATH do Windows)
         "outtmpl": str(tmp_dir / "%(id)s.%(ext)s"),
         "merge_output_format": "mp4" if mode != "audio" else None,
         "noplaylist": True,
