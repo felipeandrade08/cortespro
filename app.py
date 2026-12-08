@@ -276,7 +276,7 @@ class RenderIn(BaseModel):
     zoom: bool = False          # zoom de impacto no pico
     emojis: bool = False        # emojis automáticos
     creator: str = ""           # criador da live (crédito nas legendas das redes)
-    notify: bool = True         # avisar no Telegram (se configurado)
+    notify: bool = True         # avisar no celular (ntfy / Discord / Telegram, se ligados)
 
 
 brand_settings = render.saved_brand
@@ -580,13 +580,46 @@ def tg_set(data: dict):
 
 
 @app.post("/api/telegram/send")
+@app.post("/api/avisos/send")
 def tg_send(data: dict):
-    """Manda um corte específico pro Telegram (botão na galeria / no celular)."""
+    """Manda um corte específico pros avisos ligados (botão na galeria / no celular)."""
     c = _clip_path(data.get("path", ""))
-    st = notify.status()
-    if not st["connected"]:
-        raise HTTPException(400, "Conecte o Telegram primeiro.")
-    return {"job": jobs.submit("download", f"Telegram: {c.name}", lambda progress: notify.clip_ready(c))}
+    if not notify.any_connected():
+        raise HTTPException(400, "Ligue um aviso primeiro (ntfy, Discord ou Telegram).")
+    return {"job": jobs.submit("download", f"Aviso: {c.name}", lambda progress: notify.clip_ready(c))}
+
+
+# ---------- avisos (ntfy / Discord / Telegram) ----------
+@app.get("/api/avisos")
+def avisos_get():
+    st = notify.status_all()
+    if st["telegram"]["configured"] and not st["telegram"]["connected"]:
+        try:
+            notify.find_chat()
+            st = notify.status_all()
+        except Exception:
+            pass
+    return st
+
+
+@app.post("/api/avisos")
+def avisos_set(data: dict):
+    ch = data.get("channel", "")
+    try:
+        if ch == "ntfy" and data.get("topic"):
+            return notify.ntfy_connect(data["topic"], data.get("server", ""))
+        if ch == "discord" and data.get("webhook"):
+            return notify.discord_connect(data["webhook"])
+        if data.get("test"):
+            notify.test(ch)
+            return notify.status_all()
+        if data.get("disconnect"):
+            return notify.disconnect(ch)
+        return notify.set_option(ch, **{k: v for k, v in data.items() if k != "channel"})
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(502, f"{ch or 'aviso'}: {str(e)[:120]}")
 
 
 # ---------- 1 toque + painel ----------

@@ -111,7 +111,7 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
 @media (max-width:900px){.stylegrid,.rvgrid{grid-template-columns:1fr}}
 .muted{color:var(--mut);font-size:13px}.hide{display:none!important}
 .toggles{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.toggles .chk{margin-top:8px}
-.netgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.netgrid h3{font-size:15px;margin:0 0 8px}
+.netgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.avs{border-top:1px solid var(--line);padding:8px 0;margin-top:8px}.avs summary{cursor:pointer;padding:4px 0}.netgrid h3{font-size:15px;margin:0 0 8px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.kpi{background:rgba(19,35,37,.86);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px}
 .kpi b{display:block;font-size:34px;font-stretch:80%;font-weight:800;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:13px}
 .bars{display:flex;align-items:flex-end;gap:6px;height:140px}.bars div{flex:1;background:var(--hl);border-radius:5px 5px 0 0;min-height:2px}.bars div.zero{background:var(--line)}
@@ -266,7 +266,7 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
         <label class="chk"><input type="checkbox" id="e_zoom" checked> Zoom de impacto no momento alto</label>
         <label class="chk"><input type="checkbox" id="e_emojis" checked> Emojis automáticos</label>
         <label class="chk"><input type="checkbox" id="e_cut"> Tirar pausas longas</label>
-        <label class="chk"><input type="checkbox" id="e_tg" checked> Mandar no Telegram quando ficar pronto</label>
+        <label class="chk"><input type="checkbox" id="e_tg" checked> Avisar no celular quando ficar pronto</label>
       </div>
       <div class="row">
         <div><label>Modelo de marca</label><select id="r_preset"></select></div>
@@ -316,7 +316,7 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
         <label class="chk"><input type="checkbox" id="cf_zoom" checked> Zoom de impacto</label>
         <label class="chk"><input type="checkbox" id="cf_emojis" checked> Emojis automáticos</label>
         <label class="chk"><input type="checkbox" id="cf_cut"> Tirar pausas longas</label>
-        <label class="chk"><input type="checkbox" id="cf_notify" checked> Mandar no Telegram</label>
+        <label class="chk"><input type="checkbox" id="cf_notify" checked> Avisar no celular</label>
         <label class="chk"><input type="checkbox" id="cf_keep"> Manter a gravação bruta (ocupa muito disco; desmarcado = só cortes)</label>
         <label class="chk"><input type="checkbox" id="cf_enabled" checked> Ativo</label>
       </div>
@@ -407,7 +407,7 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
     <div class="card" style="margin-top:18px">
       <h2>Redes sociais</h2>
       <div class="netgrid">
-        <div><h3>Telegram</h3><div id="pc_tg" class="muted">…</div></div>
+        <div><h3>Avisos no celular</h3><div id="pc_tg" class="muted">…</div></div>
         <div><h3>YouTube</h3><div id="pc_yt" class="muted">…</div></div>
       </div>
       <p class="muted" style="margin-top:14px">TikTok, Instagram e Facebook só liberam postagem automática pra apps aprovados por eles. Pra essas, cada corte já vem com a legenda e as hashtags prontas: use <b>Legendas</b> na galeria ou o CortesPro Mobile.</p>
@@ -627,13 +627,19 @@ async function newPreset(){const n=prompt('Nome do novo modelo (ex: nome do cana
 async function delPreset(){if(!confirm(`Apagar o modelo "${brand.name}"?`))return;await api('/api/brand/preset',{action:'delete',name:brand.name});loadBrand();}
 // ---------- redes (PC) ----------
 async function loadNets(){
-  const t=await api('/api/telegram');const tg=$('#pc_tg');
-  if(t.connected)tg.innerHTML=`✅ Conectado ao @${esc(t.bot)}. Os cortes prontos chegam lá com a legenda do <select id="tgnet" style="width:auto;display:inline-block;padding:3px 6px">${['tiktok','reels','shorts','facebook'].map(k=>`<option ${k===t.platform?'selected':''}>${k}</option>`).join('')}</select>.
-    <div class="row" style="margin-top:10px"><button onclick="api('/api/telegram',{test:true}).then(()=>alert('Mensagem de teste enviada'))">Mandar teste</button><button onclick="api('/api/telegram',{enabled:${!t.enabled}}).then(loadNets)">${t.enabled?'Pausar envios':'Retomar envios'}</button><button class="danger" onclick="if(confirm('Desconectar o Telegram?'))api('/api/telegram',{disconnect:true}).then(loadNets)">Desconectar</button></div>`;
-  else if(t.configured)tg.innerHTML=`Falta 1 passo: abra <a href="${esc(t.link)}" target="_blank" style="color:var(--hl)">@${esc(t.bot)}</a> no Telegram e toque em <b>Iniciar</b>. <button onclick="loadNets()">Já toquei</button>`;
-  else tg.innerHTML=`Receba cada corte pronto no Telegram. No Telegram, fale com o <b>@BotFather</b>, mande <b>/newbot</b> e cole o token aqui:
-    <div class="row" style="margin-top:8px"><input id="tgtok" placeholder="123456:ABC..."><button class="fit pri" onclick="api('/api/telegram',{token:$('#tgtok').value}).then(loadNets)">Conectar</button></div>`;
-  const sel=$('#tgnet');if(sel)sel.onchange=e=>api('/api/telegram',{platform:e.target.value});
+  const a=await api('/api/avisos'),n=a.ntfy,d=a.discord,t=a.telegram,tg=$('#pc_tg');
+  const sw=(ch,on,lbl='Ligado')=>`<label class="chk"><input type="checkbox" ${on?'checked':''} onchange="api('/api/avisos',{channel:'${ch}',enabled:this.checked}).then(loadNets)"> ${lbl}</label>`;
+  const acts=ch=>`<div class="row" style="margin-top:8px"><button onclick="api('/api/avisos',{channel:'${ch}',test:true}).then(()=>alert('Teste enviado'))">Mandar teste</button><button class="danger" onclick="if(confirm('Desconectar?'))api('/api/avisos',{channel:'${ch}',disconnect:true}).then(loadNets)">Desconectar</button></div>`;
+  tg.innerHTML=`Chega um aviso com a legenda do <select id="tgnet" style="width:auto;display:inline-block;padding:3px 6px">${['tiktok','reels','shorts','facebook'].map(k=>`<option ${k===a.platform?'selected':''}>${k}</option>`).join('')}</select> quando cada corte fica pronto.
+   <details class="avs" ${n.connected?'':'open'}><summary><b>ntfy (recomendado)</b> ${n.connected?'✅':''}</summary>${n.connected?`Canal <b>${esc(n.topic)}</b>. ${sw('ntfy',n.enabled)}${acts('ntfy')}`
+     :`<ol style="padding-left:18px;margin:6px 0"><li>Instale o app <b>ntfy</b> no celular (grátis, Android e iPhone).</li><li>Toque em <b>+</b> e assine o canal abaixo (o nome é secreto).</li><li>Clique em Conectar.</li></ol>
+      <div class="row"><input id="ntopic" value="${esc(n.suggested)}" spellcheck="false"><button class="fit pri" onclick="api('/api/avisos',{channel:'ntfy',topic:$('#ntopic').value}).then(loadNets)">Conectar</button></div>`}</details>
+   <details class="avs"><summary><b>Discord</b> ${d.connected?'✅':''}</summary>${d.connected?`${d.channel?'Webhook <b>'+esc(d.channel)+'</b>. ':''}${sw('discord',d.enabled)} <label class="chk"><input type="checkbox" ${d.send_video?'checked':''} onchange="api('/api/avisos',{channel:'discord',send_video:this.checked})"> Vídeo junto (até 10 MB)</label>${acts('discord')}`
+     :`Configurações do canal → Integrações → Webhooks → Novo webhook → Copiar URL.<div class="row" style="margin-top:6px"><input id="dhook" placeholder="https://discord.com/api/webhooks/…"><button class="fit pri" onclick="api('/api/avisos',{channel:'discord',webhook:$('#dhook').value}).then(loadNets)">Conectar</button></div>`}</details>
+   <details class="avs"><summary><b>Telegram</b> ${t.connected?'✅':''}</summary>${t.connected?`Robô @${esc(t.bot)}. ${acts('telegram')}`
+     :t.configured?`Abra <a href="${esc(t.link)}" target="_blank" style="color:var(--hl)">@${esc(t.bot)}</a> e toque em Iniciar. <button onclick="loadNets()">Já toquei</button>`
+     :`Token do @BotFather:<div class="row" style="margin-top:6px"><input id="tgtok" placeholder="123456:ABC..."><button class="fit" onclick="api('/api/telegram',{token:$('#tgtok').value}).then(loadNets)">Conectar</button></div>`}</details>`;
+  $('#tgnet').onchange=e=>api('/api/avisos',{channel:'avisos',platform:e.target.value});
   const y=await api('/api/youtube');const yt=$('#pc_yt');
   if(y.connected)yt.innerHTML=`✅ Conectado${y.channel?' ao canal <b>'+esc(y.channel)+'</b>':''}. Poste e agende pelo botão <b>Legendas</b> de cada corte.
     <div class="row" style="margin-top:10px"><div><label>Visibilidade padrão</label><select id="ytpriv"><option value="public">Público</option><option value="unlisted">Não listado</option><option value="private">Privado</option></select></div>
@@ -653,7 +659,7 @@ async function openSoc(path,net){const all=await api('/api/clips');soc=all.find(
   const s=soc.social[net];
   if(!s){$('#socbody').innerHTML='<p class="muted">Este corte foi feito numa versão antiga, sem legendas das redes. Use Revisar → Regerar.</p>';return;}
   const full=net==='shorts'?`${s.title}\n\n${s.caption}`:s.caption;
-  let yt={connected:false},tg={connected:false};try{[yt,tg]=await Promise.all([api('/api/youtube'),api('/api/telegram')]);}catch{}
+  let yt={connected:false},tg={connected:false};try{let av;[yt,av]=await Promise.all([api('/api/youtube'),api('/api/avisos')]);tg={connected:av.ntfy.connected||av.discord.connected||av.telegram.connected};}catch{}
   const d=new Date(Date.now()+3600e3);d.setMinutes(0);const when=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
   $('#socbody').innerHTML=`${net==='shorts'?`<label>Título</label><div class="copybox">${esc(s.title)}</div>`:''}<label>${net==='shorts'?'Descrição':'Legenda'}</label><div class="copybox">${esc(s.caption)}</div>
     <div class="row"><button class="pri" id="soccopy">Copiar</button><a class="dl" style="display:grid;place-items:center;padding:10px" href="/media?path=${encodeURIComponent(soc.path)}&download=1" download>Baixar vídeo</a></div>
@@ -661,7 +667,7 @@ async function openSoc(path,net){const all=await api('/api/clips');soc=all.find(
     <h3 style="margin:18px 0 8px;font-size:15px">Postar</h3>
     ${yt.connected?`<div class="row"><button class="pri" onclick="postNow()">Postar no YouTube agora</button><div><input type="datetime-local" id="socwhen" value="${when}"></div><button onclick="postNow($('#socwhen').value)">Agendar</button></div>`
       :'<p class="muted">Conecte o YouTube em Legenda e Marca → Redes sociais pra postar e agendar daqui.</p>'}
-    ${tg.connected?`<button style="margin-top:8px" onclick="api('/api/telegram/send',{path:soc.path}).then(r=>{watching.add(r.job);alert('Enviando pro Telegram…')})">Mandar no Telegram</button>`:''}
+    ${tg.connected?`<button style="margin-top:8px" onclick="api('/api/avisos/send',{path:soc.path}).then(r=>{watching.add(r.job);alert('Mandando o aviso…')})">Mandar nos avisos</button>`:''}
     ${soc.social._ai?`<p class="muted">Textos escritos pela IA (${esc(soc.social._ai)}).</p>`:''}`;
   $('#soccopy').onclick=()=>navigator.clipboard.writeText(full).then(()=>alert('Copiado!'));}
 async function postNow(when){const r=await api('/api/post',{path:soc.path,platform:'youtube',publish_at:when||null});watching.add(r.job);

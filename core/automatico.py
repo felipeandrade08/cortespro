@@ -53,5 +53,5 @@ def run(url: str = "", path: str = "", count: int = 3, clip_len: float = 30, mod
         if send_telegram:
             notify.clip_ready(out)
         outs.append(str(out))
-    progress(100, f"{len(outs)} cortes prontos" + (" e enviados no Telegram" if send_telegram and notify.status()["connected"] else ""))
+    progress(100, f"{len(outs)} cortes prontos" + (" e avisados no celular" if send_telegram and notify.any_connected() else ""))
     return outs
