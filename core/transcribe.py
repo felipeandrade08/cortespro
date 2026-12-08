@@ -43,12 +43,28 @@ def _save(path: Path, data: dict) -> None:
     _cache_file(path).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
 
+def load_wav(wav: Path) -> "np.ndarray":
+    """Lê o .wav (16 kHz, mono, 16 bits, gerado pelo ffmpeg) como áudio float32.
+
+    O Whisper recebe o áudio já pronto na memória, então não depende do PyAV pra decodificar
+    (versões novas do PyAV quebram o decodificador do faster-whisper: "metadata_errors")."""
+    import wave
+
+    import numpy as np
+    with wave.open(str(wav), "rb") as w:
+        if w.getsampwidth() != 2 or w.getnchannels() != 1:
+            raise RuntimeError("áudio intermediário em formato inesperado")
+        data = w.readframes(w.getnframes())
+    return np.frombuffer(data, dtype=np.int16).astype(np.float32) / 32768.0
+
+
 def _engine(wav: Path, a: float = 0.0, b: float | None = None) -> list[dict]:
     """Roda o Whisper num .wav e devolve segmentos com tempos relativos ao .wav."""
     from . import subtitles
+    audio = load_wav(wav)
 
     def run():
-        segs, _ = subtitles._model().transcribe(str(wav), language=config.load()["whisper_language"],
+        segs, _ = subtitles._model().transcribe(audio, language=config.load()["whisper_language"],
                                                 word_timestamps=True, vad_filter=True, beam_size=5)
         return list(segs)
 

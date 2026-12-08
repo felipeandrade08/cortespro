@@ -47,7 +47,8 @@ def transcribe_words(path: str | Path, start: float, end: float) -> list[dict]:
 
 
 def _run(wav: Path) -> list[dict]:
-    segs, _ = _model().transcribe(str(wav), language=config.load()["whisper_language"],
+    from .transcribe import load_wav
+    segs, _ = _model().transcribe(load_wav(wav), language=config.load()["whisper_language"],
                                   word_timestamps=True, vad_filter=True, beam_size=5)
     words = []
     for seg in segs:

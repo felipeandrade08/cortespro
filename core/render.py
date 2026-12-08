@@ -129,7 +129,13 @@ def render_clip(src: str | Path, start: float, end: float, *, layout: str = "div
         words = []
         if captions and info["has_audio"]:
             progress(10, "Gerando legenda com IA… (no 1º uso baixa o modelo, ~500 MB, só uma vez)")
-            words = transcribe.words_for(src, start, end)
+            try:
+                words = transcribe.words_for(src, start, end)
+            except Exception as e:  # legenda falhou: entrega o corte mesmo assim, sem legenda
+                msg = str(e).splitlines()[0][:120] if str(e) else type(e).__name__
+                progress(12, f"Legenda indisponível ({msg}). Seguindo sem legenda.")
+                params["captions_error"] = msg
+                words = []
     elif not captions:
         words = []
 
