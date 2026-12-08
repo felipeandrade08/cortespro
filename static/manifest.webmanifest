@@ -1,0 +1,13 @@
+{
+  "name": "CortesPro",
+  "short_name": "CortesPro",
+  "description": "Cortes automáticos das suas lives",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E1A1B",
+  "theme_color": "#0E1A1B",
+  "icons": [
+    {"src": "/static/brand/icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/static/brand/icone-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

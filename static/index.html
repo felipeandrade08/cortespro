@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CortesPro</title>
 <link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/static/brand/icone-192.png" sizes="192x192" type="image/png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<meta name="theme-color" content="#0E1A1B">
+<meta name="google" content="notranslate">
 <script src="/static/i18n.js"></script>
 <style>
 @font-face{font-family:"Bricolage";src:url(/static/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -29,7 +33,7 @@ aside{width:248px;background:rgba(10,20,21,.78);backdrop-filter:blur(10px);borde
 .nav.on{color:var(--txt);background:var(--surf2)}
 .nav.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:5px;background:var(--hl);clip-path:polygon(0 18%,100% 0,100% 82%,0 100%)}
 .nav .k{font-size:11px;opacity:.45;font-variant-numeric:tabular-nums}
-.spacer{flex:1}.vers{text-align:center;font-size:12px;margin-top:8px}.vers a{color:var(--mut)}.vers a:hover{color:var(--hl)}
+.spacer{flex:1}.openin{display:flex;gap:4px;align-items:center;justify-content:center;margin-top:8px}.openin .muted{font-size:12px;margin-right:2px}.openin button{padding:4px 10px;font-size:12px;border-color:transparent;color:var(--mut)}.openin button.on{color:var(--txt);border-color:var(--line2)}.vers{text-align:center;font-size:12px;margin-top:8px}.vers a{color:var(--mut)}.vers a:hover{color:var(--hl)}
 .updbar{display:flex;gap:10px;align-items:center;padding:10px 30px;background:var(--hl);color:var(--hl-ink);font-weight:600}.updbar span{flex:1}.updbar button{padding:6px 14px}.updbar button:not(.pri){border-color:rgba(20,32,15,.35);color:var(--hl-ink)}.updbar .pri{background:var(--hl-ink);color:var(--hl);border-color:var(--hl-ink)}.langsw{display:flex;gap:4px;margin:8px 0 0;justify-content:center}.langsw button{padding:4px 12px;font-size:12px;border-color:transparent;color:var(--mut)}.langsw button.on{color:var(--hl-ink);background:var(--hl)}.quit{margin-top:6px;font-size:13px;padding:8px;color:var(--mut);border-color:transparent}.quit:hover{color:var(--rec);border-color:var(--rec);background:transparent}.foot{display:flex;gap:6px}.foot button{flex:1;font-size:13px;padding:9px}
 
 /* topo */
@@ -136,6 +140,7 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
   <div class="muted" id="enc" style="padding:0 8px 8px"></div>
   <div class="foot"><button onclick="openFolder('downloads')" title="Abrir pasta Downloads">Downloads</button><button onclick="openFolder('cuts')" title="Abrir pasta Cortes">Cortes</button></div>
   <div class="muted vers"><span id="vers"></span> · <a href="#" onclick="checkUpdate();return false">Verificar atualizações</a></div>
+  <div class="openin" role="group" aria-label="Abrir o CortesPro em"><span class="muted">Abrir em</span><button data-open="janela" onclick="setOpen('janela')" title="Janela própria, sem barra de endereço (recomendado)">Janela</button><button data-open="navegador" onclick="setOpen('navegador')" title="No seu navegador padrão">Navegador</button></div>
   <div class="langsw notr" role="group" aria-label="Idioma / Language"><button data-lang="pt" onclick="setLang('pt')">PT</button><button data-lang="en" onclick="setLang('en')">EN</button></div>
   <button class="quit" onclick="quitApp()">Fechar CortesPro</button>
 </aside>
@@ -359,6 +364,11 @@ async function status(){const s=await api('/api/status');$('#vers').textContent=
 async function paste(){try{$('#url').value=await navigator.clipboard.readText()}catch{}}
 async function doDownload(){const url=$('#url').value.trim();if(!url)return;
   const r=await api('/api/download',{url,mode:pick('mode'),max_height:pick('res')?+pick('res'):null,with_chat:!!pick('vodchat')});watching.add(r.job);$('#url').value='';}
+async function loadPrefs(){try{const p=await api('/api/prefs');$$('[data-open]').forEach(b=>b.classList.toggle('on',b.dataset.open===p.open_in));
+  if(!p.app_window_available)$('[data-open=janela]').title='Edge ou Chrome não encontrado: vai abrir no navegador';}catch{}}
+async function setOpen(m){const p=await api('/api/prefs',{open_in:m});$$('[data-open]').forEach(b=>b.classList.toggle('on',b.dataset.open===p.open_in));
+  alert(m==='janela'?'Da próxima vez o CortesPro abre numa janela própria.':'Da próxima vez o CortesPro abre no seu navegador.');}
+loadPrefs();
 async function quitApp(){
   let msg='Fechar o CortesPro? Cortes em andamento serão interrompidos.';
   try{const m=await api('/api/monitor');if(m.creators.some(c=>c.live))msg='Tem live sendo gravada agora. Fechar mesmo assim? O bloco atual será salvo.';
@@ -524,7 +534,9 @@ async function aiInfo(){try{const a=await api('/api/ai');$('#aiinfo').innerHTML=
   :'IA local não encontrada. O CortesPro usa a análise de texto própria dele. Para ativar a IA, instale o <a href="https://ollama.com/download" target="_blank" style="color:var(--hl)">Ollama</a> e um modelo (ex: <code>ollama pull gemma3:12b</code>).';}catch{}}
 aiInfo();
 status();poll();
-setTimeout(async()=>{try{updUI(await api('/api/update'))}catch{}},25000);
+// atualização: consulta até a checagem do servidor terminar (internet lenta não faz perder o aviso)
+(function updPoll(n){setTimeout(async()=>{let u=null;try{u=await api('/api/update');updUI(u);}catch{}
+  if(!u||(!u.checked_at&&u.configured)||n<1)updPoll(n+1);else setTimeout(()=>updPoll(0),3600*1000);},n?5000:4000);})(0);
 </script>
 </body>
 </html>

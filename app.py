@@ -29,7 +29,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core import __version__, chat, config, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
+from core import __version__, chat, config, janela, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
 
 config.ensure_ffmpeg_on_path()
 
@@ -427,6 +427,20 @@ def update_install():
     return {"job": jobs.submit("download", "Atualização do CortesPro", work)}
 
 
+@app.get("/api/prefs")
+def prefs_get():
+    return {"open_in": janela.mode(), "app_window_available": janela.find_browser() is not None}
+
+
+@app.post("/api/prefs")
+def prefs_set(data: dict):
+    cfg = config.load()
+    if data.get("open_in") in janela.MODES:
+        cfg["open_in"] = data["open_in"]
+    config.save(cfg)
+    return prefs_get()
+
+
 @app.post("/api/quit")
 def api_quit():
     """Botão "Fechar CortesPro": encerra gravações com segurança e sai."""
@@ -497,7 +511,7 @@ def _tray(port: int, server) -> bool:
         _quit()
 
     menu = pystray.Menu(
-        pystray.MenuItem("Abrir CortesPro", lambda i, _: webbrowser.open(url), default=True),
+        pystray.MenuItem("Abrir CortesPro", lambda i, _: janela.open_ui(url), default=True),
         pystray.MenuItem("Pasta de cortes", lambda i, _: open_folder("cuts")),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Fechar CortesPro", sair),
@@ -512,7 +526,7 @@ if __name__ == "__main__":
     _redirect_logs()
     port = int(os.environ.get("CORTESPRO_PORT", 8765))
     if _already_running(port):  # clicou no atalho com o app já aberto: só abre a tela
-        webbrowser.open(f"http://127.0.0.1:{port}")
+        janela.open_ui(f"http://127.0.0.1:{port}")
         sys.exit(0)
     _pid_file().write_text(str(os.getpid()))
     print(f"CortesPro iniciado (pid {os.getpid()})", flush=True)
@@ -521,7 +535,7 @@ if __name__ == "__main__":
                                            log_config=None))
     # --segundo-plano: aberto junto com o Windows -> fica só no ícone do relógio, sem abrir o navegador
     if not os.environ.get("CORTESPRO_NO_BROWSER") and "--segundo-plano" not in sys.argv:
-        threading.Timer(1.5, lambda: webbrowser.open(f"http://127.0.0.1:{port}")).start()
+        threading.Timer(1.5, lambda: janela.open_ui(f"http://127.0.0.1:{port}")).start()
     t = threading.Thread(target=server.run, daemon=True)
     t.start()
     try:

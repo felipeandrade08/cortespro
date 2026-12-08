@@ -20,6 +20,8 @@ import subprocess
 import sys
 import threading
 import time
+import ssl
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -57,9 +59,22 @@ def _url() -> str:
     return config.load().get("update_url") or UPDATE_URL
 
 
-def _get(url: str, timeout: int = 15) -> bytes:
+def _open(url: str, timeout: int):
+    """Abre a URL com os certificados do Windows; se o PC estiver com o repositório de certificados
+    desatualizado, tenta de novo com a lista do certifi (que vem dentro do app)."""
     req = urllib.request.Request(url, headers={"User-Agent": f"CortesPro/{__version__}"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    try:
+        return urllib.request.urlopen(req, timeout=timeout)
+    except urllib.error.URLError as e:
+        if not isinstance(getattr(e, "reason", None), ssl.SSLError):
+            raise
+        import certifi
+        ctx = ssl.create_default_context(cafile=certifi.where())
+        return urllib.request.urlopen(req, timeout=timeout, context=ctx)
+
+
+def _get(url: str, timeout: int = 20) -> bytes:
+    with _open(url, timeout) as r:
         return r.read()
 
 
@@ -91,9 +106,11 @@ def status() -> dict:
 
 def check_in_background(every_hours: float = 12) -> None:
     def loop():
-        time.sleep(20)
+        time.sleep(3)  # logo depois de abrir (a tela consulta o resultado até ele chegar)
         while True:
             check()
+            if _state.get("error"):
+                print(f"[atualização] não deu pra verificar: {_state['error']}", flush=True)
             time.sleep(every_hours * 3600)
     if _url():
         threading.Thread(target=loop, daemon=True).start()
@@ -105,9 +122,8 @@ def download_and_install(progress=None) -> str:
     if not info:
         raise RuntimeError("Nenhuma atualização disponível")
     dst = config.work_dir() / Path(info["url"]).name
-    req = urllib.request.Request(info["url"], headers={"User-Agent": f"CortesPro/{__version__}"})
     h = hashlib.sha256()
-    with urllib.request.urlopen(req, timeout=60) as r, dst.open("wb") as f:
+    with _open(info["url"], 60) as r, dst.open("wb") as f:
         total = int(r.headers.get("Content-Length") or 0)
         done = 0
         while chunk := r.read(1 << 20):
