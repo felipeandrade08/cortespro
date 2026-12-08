@@ -80,6 +80,7 @@ button:disabled{opacity:.5;cursor:wait}
 /* momentos */
 .clip{display:grid;grid-template-columns:28px 86px 1fr 1fr 2fr 64px;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:var(--r-md);margin-top:8px;background:rgba(9,18,19,.4)}
 .clip input[type=checkbox]{width:18px;height:18px;accent-color:var(--hl)}
+.aipull{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:6px}.aipull button{padding:5px 10px;font-size:12.5px}
 .clip .why{grid-column:2/-1;font-size:12.5px;color:var(--mut);margin-top:-4px;display:flex;flex-direction:column;gap:3px}
 .clip .why .quote{color:var(--txt);font-size:13.5px}.clip .why .reason{color:var(--hl)}
 .rank{font-size:13px;font-weight:700;color:var(--hl);font-variant-numeric:tabular-nums}
@@ -343,7 +344,7 @@ let found=[], watching=new Set();
 
 $$('.nav').forEach(n=>n.onclick=()=>{$$('.nav').forEach(x=>x.classList.remove('on'));n.classList.add('on');
   Object.keys(titles).forEach(t=>$('#'+t).classList.toggle('hide',t!==n.dataset.tab));$('#htitle').textContent=titles[n.dataset.tab];
-  if(n.dataset.tab==='cortes')loadSources(); if(n.dataset.tab==='arquivos')loadFiles(); if(n.dataset.tab==='monitor')loadMon(); if(n.dataset.tab==='estilo')loadBrand();});
+  if(n.dataset.tab==='cortes'){loadSources();aiInfo();} if(n.dataset.tab==='arquivos')loadFiles(); if(n.dataset.tab==='monitor')loadMon(); if(n.dataset.tab==='estilo')loadBrand();});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const n=$$('.nav')[+e.key-1];if(n)n.click();});
 $$('.pills').forEach(g=>g.onclick=e=>{const p=e.target.closest('.pill');if(!p)return;g.querySelectorAll('.pill').forEach(x=>x.classList.remove('on'));p.classList.add('on');
   if(g.dataset.group==='layout')$('#camopts').classList.toggle('hide',p.dataset.v!=='dividida');});
@@ -529,9 +530,21 @@ async function saveCreator(){const b={id:$('#cf_id').value||undefined,channel:$(
   keep_raw:$('#cf_keep').checked,enabled:$('#cf_enabled').checked};
   if(!b.channel)return alert('Informe o canal');mon=await api('/api/monitor/creator',b);renderMon();$('#cform').classList.add('hide');}
 setInterval(()=>{if(!$('#monitor').classList.contains('hide'))loadMon()},3000);
-async function aiInfo(){try{const a=await api('/api/ai');$('#aiinfo').innerHTML=a.ollama
-  ?`🧠 IA local ativa:<b style="color:var(--txt)"> ${esc(a.model)}</b>. Ela lê a fala, sugere um título e mostra a frase que justifica cada corte.`
-  :'IA local não encontrada. O CortesPro usa a análise de texto própria dele. Para ativar a IA, instale o <a href="https://ollama.com/download" target="_blank" style="color:var(--hl)">Ollama</a> e um modelo (ex: <code>ollama pull gemma3:12b</code>).';}catch{}}
+async function aiInfo(){let a;try{a=await api('/api/ai');}catch{return}
+  const box=$('#aiinfo');
+  if(a.ollama){
+    box.innerHTML=`🧠 IA local ativa: <select id="aimodel" style="width:auto;display:inline-block;padding:4px 8px;margin:0 6px">${a.models.map(m=>`<option ${m===a.model?'selected':''}>${esc(m)}</option>`).join('')}</select>Ela lê a fala, sugere um título e mostra a frase que justifica cada corte.`;
+    $('#aimodel').onchange=async e=>{await api('/api/ai/model',{model:e.target.value});};
+  }else if(a.running){
+    box.innerHTML=`🧠 O Ollama está aberto, mas ainda <b style="color:var(--txt)">não tem nenhum modelo de IA</b>. Baixe um (só uma vez):
+      <span class="aipull">${a.recommended.map(r=>`<button data-model="${r.id}" title="${esc(r.hint)}">${esc(r.label)}</button>`).join('')}</span>`;
+    box.querySelectorAll('[data-model]').forEach(b=>b.onclick=async()=>{const r=await api('/api/ai/pull',{model:b.dataset.model});watching.add(r.job);
+      box.innerHTML=`Baixando ${esc(b.dataset.model)}… acompanhe na Fila de tarefas. Quando terminar, a IA já entra nas próximas análises.`;
+      const w=setInterval(async()=>{const j=await api('/api/jobs/'+r.job);if(j.status==='concluído'||j.status==='erro'){clearInterval(w);aiInfo();}},3000);});
+  }else{
+    box.innerHTML='IA local desligada: o CortesPro usa a análise de texto própria. Pra ligar a IA, instale e abra o <a href="https://ollama.com/download" target="_blank" style="color:var(--hl)">Ollama</a> e volte aqui (<a href="#" id="airetry" style="color:var(--hl)">verificar de novo</a>).';
+    $('#airetry').onclick=e=>{e.preventDefault();aiInfo();};
+  }}
 aiInfo();
 status();poll();
 // atualização: consulta até a checagem do servidor terminar (internet lenta não faz perder o aviso)

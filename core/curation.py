@@ -90,12 +90,50 @@ def text_curve(segs: list[dict], n: int, priorities: list[str]) -> tuple[np.ndar
 
 # ------------------------------------------------------------------ Ollama (opcional)
 
-def ollama_models() -> list[str]:
+# Modelos sugeridos pra baixar pelo próprio CortesPro (todos leem bem português)
+RECOMMENDED = [
+    {"id": "gemma3:4b", "label": "Leve (Gemma 3 4B, ~3 GB)", "hint": "roda em quase todo PC, até sem placa de vídeo"},
+    {"id": "gemma3:12b", "label": "Melhor (Gemma 3 12B, ~8 GB)", "hint": "recomendado com placa de vídeo de 8 GB ou mais"},
+]
+
+
+def ollama_status() -> dict:
+    """{'running': Ollama respondendo?, 'models': modelos de texto instalados}"""
     try:
         with urllib.request.urlopen(OLLAMA + "/api/tags", timeout=2) as r:
-            return [m["name"] for m in json.loads(r.read()).get("models", [])]
+            models = [m["name"] for m in json.loads(r.read()).get("models", [])]
+        # modelos de "embedding" não conversam: não servem pra escolher momentos
+        return {"running": True, "models": [m for m in models if "embed" not in m.lower()]}
     except Exception:
-        return []
+        return {"running": False, "models": []}
+
+
+def ollama_models() -> list[str]:
+    return ollama_status()["models"]
+
+
+def pull_model(model: str, progress: Callable[[float, str], None] | None = None) -> str:
+    """Baixa um modelo pelo Ollama (o mesmo que 'ollama pull', sem precisar de terminal)."""
+    progress = progress or (lambda p, m: None)
+    body = json.dumps({"model": model, "stream": True}).encode()
+    req = urllib.request.Request(OLLAMA + "/api/pull", data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60 * 60) as r:
+        for line in r:
+            if not line.strip():
+                continue
+            ev = json.loads(line)
+            if ev.get("error"):
+                raise RuntimeError(ev["error"])
+            total, done = ev.get("total"), ev.get("completed")
+            if total and done:
+                progress(done / total * 99, f"Baixando {model}… {done / 1e9:.1f} de {total / 1e9:.1f} GB")
+            elif ev.get("status"):
+                progress(0, f"{model}: {ev['status']}")
+    cfg = config.load()
+    cfg["llm_model"] = model
+    config.save(cfg)
+    progress(100, f"{model} pronto")
+    return model
 
 
 def pick_model(models: list[str]) -> str | None:

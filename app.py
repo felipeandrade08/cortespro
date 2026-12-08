@@ -165,9 +165,29 @@ class AnalyzeIn(BaseModel):
 
 @app.get("/api/ai")
 def api_ai():
-    """IA de texto disponível? (Ollama instalado com algum modelo)"""
-    models = curation.ollama_models()
-    return {"ollama": bool(models), "models": models, "model": curation.pick_model(models)}
+    """Situação da IA local: Ollama aberto? Com quais modelos? Qual está em uso?"""
+    st = curation.ollama_status()
+    return {"running": st["running"], "ollama": bool(st["models"]), "models": st["models"],
+            "model": curation.pick_model(st["models"]), "recommended": curation.RECOMMENDED}
+
+
+@app.post("/api/ai/model")
+def api_ai_model(data: dict):
+    """Escolhe qual modelo do Ollama usar."""
+    cfg = config.load()
+    cfg["llm_model"] = data.get("model") or None
+    config.save(cfg)
+    return api_ai()
+
+
+@app.post("/api/ai/pull")
+def api_ai_pull(data: dict):
+    model = data.get("model", "")
+    if model not in {m["id"] for m in curation.RECOMMENDED} and not data.get("custom"):
+        raise HTTPException(400, "Modelo desconhecido")
+    if not curation.ollama_status()["running"]:
+        raise HTTPException(400, "Abra o Ollama primeiro (ele precisa estar rodando).")
+    return {"job": jobs.submit("download", f"IA: {model}", lambda progress: curation.pull_model(model, progress))}
 
 
 @app.post("/api/analyze")
