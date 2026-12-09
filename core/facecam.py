@@ -66,6 +66,8 @@ def detect_webcam(path: str | Path, start: float = 0, end: float | None = None,
         scale = 640 / W
         small = cv2.resize(frame, (640, int(H * scale)))
         for (x, y, w, h) in detect_faces(small):
+            if h / scale > H * 0.24:
+                continue  # rosto enorme = cena de câmera em tela cheia, não é o quadradinho da webcam
             faces.append((x / scale, y / scale, w / scale, h / scale))
     cap.release()
     if len(faces) < max(2, samples // 5):

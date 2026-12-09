@@ -61,6 +61,25 @@ try:
     ff("-f", "lavfi", "-i", "testsrc2=s=1280x720:d=4", "-c:v", "libx264", "-preset", "ultrafast", str(v))
     out = render.render_clip(v, 0, 4, layout="podcast", quality="rapida", captions=False)
     ok(config.probe(out)["height"] == 1920, "renderizou mesmo assim")
+    print("4) Streamer troca pra câmera em tela cheia no meio do corte")
+    import cv2
+    v = tmp / "fullcam.mp4"
+    ff("-f", "lavfi", "-i", "testsrc2=s=1920x1080:r=30:d=14", "-loop", "1", "-i", str(face), "-f", "lavfi", "-i", "sine=d=14",
+       "-filter_complex", "[1:v]scale=480:480,split[s][b];[b]scale=1920:-2,crop=1920:1080:0:300,setsar=1[big];"
+       "[0:v][s]overlay=40:40[g];[g][big]overlay=0:0:enable='between(t,6,10)'[v]",
+       "-map", "[v]", "-map", "2:a", "-t", "14", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", str(v))
+    cam = facecam.detect_webcam(v, 0, 14)
+    ok(cam is not None and cam[0] < 400 and cam[1] < 400, f"webcam pequena achada no canto {cam}")
+    full = reframe.fullcam_scenes(v, 0, 14, 1920, 1080, cam)
+    ok(len(full) == 1 and abs(full[0][0] - 6) < 0.5 and abs(full[0][1] - 10) < 0.5, f"trecho de câmera cheia {full}")
+    out = render.render_clip(v, 0, 14, layout="dividida", quality="rapida", captions=False)
+    def faces_at(t):
+        png = tmp / f"fc{t}.png"
+        ff("-ss", str(t), "-i", str(out), "-frames:v", "1", str(png))
+        return facecam.detect_faces(cv2.resize(cv2.imread(str(png)), (540, 960)))
+    f3, f8 = faces_at(3), faces_at(8)
+    ok(f3 and f3[0][1] < 200, "no jogo: webcam em cima")
+    ok(f8 and f8[0][2] > 300, "na câmera cheia: close grande no rosto (não a parede)")
     print("\nLAYOUTS OK ✅")
 finally:
     if bk is None:

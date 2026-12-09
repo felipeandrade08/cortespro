@@ -35,7 +35,17 @@ def _filter(layout: str, src_w: int, src_h: int, cam: tuple | None, cam_pos: str
                   f"crop={W}:{game_h},setsar=1[game]")
         top, bottom = ("cam", "game") if cam_pos == "cima" else ("game", "cam")
         cap_y = CAM_H if cam_pos == "cima" else game_h
-        return f"{cam_f};{game_f};[{top}][{bottom}]vstack=inputs=2[base]", cap_y
+        full = reframe.fullcam_scenes(src, start, end, src_w, src_h, cam) if src is not None else []
+        if not full:
+            return f"{cam_f};{game_f};[{top}][{bottom}]vstack=inputs=2[base]", cap_y
+        # o streamer trocou pra câmera em tela cheia em alguns trechos: close no rosto nesses trechos
+        cw = int(min(src_w, src_h * W / H)) // 2 * 2
+        xs = [(t0, t1, max(0, min(src_w - cw, cx - cw / 2))) for t0, t1, cx in full]
+        x = reframe.piecewise(xs, (src_w - cw) / 2)
+        on = "+".join(f"between(t\\,{t0:.2f}\\,{t1:.2f})" for t0, t1, _ in full)
+        return (f"{cam_f};{game_f};[{top}][{bottom}]vstack=inputs=2[sp];"
+                f"[0:v]crop={cw}:{src_h}:{x}:0,scale={W}:{H},setsar=1[fc];"
+                f"[sp][fc]overlay=0:0:enable='{on}'[base]"), cap_y
 
     if layout == "react" and src is not None:
         return reframe.react_filter(src, start, end, src_w, src_h, W, H), int(H * 0.72)
@@ -121,8 +131,12 @@ def render_clip(src: str | Path, start: float, end: float, *, layout: str = "div
         else:
             cam = facecam.detect_webcam(src, start, end)
         if cam is None:
-            progress(5, "Webcam não encontrada, usando fundo desfocado")
-            layout = "desfocado"
+            if reframe.has_big_face(reframe.analyze(src, start, end), info["height"]):
+                progress(5, "Câmera em tela cheia: seguindo o rosto")
+                layout = "react"
+            else:
+                progress(5, "Webcam não encontrada, usando fundo desfocado")
+                layout = "desfocado"
 
     if layout in ("react", "podcast"):
         progress(6, "Analisando rostos e cenas…")

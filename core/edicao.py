@@ -185,7 +185,9 @@ def zoom_graph(vin: str, vout: str, peaks: list[float], W: int, H: int, fps: int
     if not peaks:
         return f"[{vin}]null[{vout}]"
     z = "+".join(f"{amount}*exp(-pow((it-{p:.2f})/0.28\\,2))" for p in peaks)
-    return (f"[{vin}]zoompan=z='1+{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={fps},"
+    # fps antes do zoompan: ele solta 1 quadro por quadro de entrada no fps dele; com live em 60 fps o vídeo
+    # saía 2x mais lento que o áudio (câmera lenta e fala fora de sincronia)
+    return (f"[{vin}]fps={fps},zoompan=z='1+{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={fps},"
             f"setsar=1[{vout}]")
 
 

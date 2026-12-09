@@ -105,6 +105,49 @@ def react_filter(src: str | Path, start: float, end: float, src_w: int, src_h: i
     return f"[0:v]crop={cw}:{src_h}:{x}:0,scale={W}:{H},setsar=1[base]"
 
 
+# ------------------------------------------------------------------ Streamer (webcam + jogo)
+
+def fullcam_scenes(src: str | Path, start: float, end: float, src_w: int, src_h: int,
+                   cam: tuple, analysis: dict | None = None) -> list[tuple[float, float, float]]:
+    """Cenas em que o streamer trocou pra câmera em tela cheia (no OBS): [(t0, t1, centro_x)].
+
+    Nessas cenas o layout webcam+jogo mostraria a parede no lugar da webcam e o rosto cortado embaixo,
+    então o corte troca pra um close vertical no rosto e volta quando o jogo volta.
+    """
+    a = analysis or analyze(src, start, end)
+    cuts = a["cuts"] + [a["dur"]]
+    bx, by, bw, bh = cam
+    out = []
+    for i in range(len(cuts) - 1):
+        t0, t1 = cuts[i], cuts[i + 1]
+        ss = [s for s in a["samples"] if t0 <= s["t"] < t1]
+        if not ss or t1 - t0 < 0.6:
+            continue
+        big, in_cam = [], 0
+        for s in ss:
+            for f in s["faces"]:
+                cx, cy = f[0] + f[2] / 2, f[1] + f[3] / 2
+                if bx <= cx <= bx + bw and by <= cy <= by + bh and f[3] < src_h * 0.24:
+                    in_cam += 1
+                elif f[3] >= src_h * 0.24:
+                    big.append(cx)
+        # maioria dos quadros com rosto grande fora da webcam, e a webcam sem rosto
+        if len(big) >= max(1, len(ss) * 0.5) and in_cam <= len(ss) * 0.2:
+            out.append((t0, t1, float(np.median(big))))
+    # junta cenas vizinhas de câmera cheia
+    merged = []
+    for t0, t1, cx in out:
+        if merged and abs(merged[-1][1] - t0) < 0.05:
+            merged[-1] = (merged[-1][0], t1, (merged[-1][2] + cx) / 2)
+        else:
+            merged.append((t0, t1, cx))
+    return merged
+
+
+def has_big_face(analysis: dict, src_h: int) -> bool:
+    return any(f[3] >= src_h * 0.24 for s in analysis["samples"] for f in s["faces"])
+
+
 # ------------------------------------------------------------------ Podcast
 
 def _people(samples: list[dict], src_w: int) -> list[dict]:

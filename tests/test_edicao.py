@@ -50,6 +50,17 @@ try:
     ok(len(r["emoji_events"]) >= 2, f"{len(r['emoji_events'])} emojis no corte")
     out2 = render.render_clip(v, 0, 12, layout="desfocado", quality="rapida")
     ok(abs(config.probe(out2)["duration"] - 12) < 0.15, "sem as opções: corte normal (nada muda)")
+    print("3) Live em 60 fps com zoom não fica em câmera lenta")
+    v60 = tmp / "v60.mp4"
+    subprocess.run([config.ffmpeg_bin(), "-v", "error", "-y", "-f", "lavfi", "-i",
+                    "color=c=red:s=1280x720:r=60:d=10,drawbox=enable='gte(t,5)':c=blue:t=fill", "-f", "lavfi", "-i", "sine=f=300:d=10",
+                    "-filter_complex", "[1:a]volume='if(between(t,4,4.4),1,0.1)':eval=frame[a]", "-map", "0:v", "-map", "[a]",
+                    "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", str(v60)], check=True)
+    o60 = render.render_clip(v60, 0, 10, layout="vertical", quality="rapida", zoom=True, captions=False)
+    ok(render.recipe(o60)["zoom_at"], "teve zoom")
+    px = subprocess.run([config.ffmpeg_bin(), "-v", "error", "-ss", "8", "-i", str(o60), "-frames:v", "1", "-vf",
+                         "crop=20:20:iw/2:ih/2,scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    ok(px and px[2] > 200 and px[0] < 60, f"aos 8 s já mostra o azul do vídeo (sincronizado) {list(px)}")
     print("\nEDIÇÃO OK ✅")
 finally:
     if bk is None:
