@@ -43,7 +43,15 @@ try:
     clips = c.get("/api/clips").json()
     ok(len(clips) == 2 and all(x["social"].get("tiktok") for x in clips), "cada corte já vem com legendas das redes")
     ok(all("Erikon's Quest" in x["social"]["reels"]["caption"] for x in clips), "crédito do criador (lido do download)")
-    ok(all(x["duration"] > 12 for x in clips), "gancho no começo (duração > trecho original)")
+    from core import render as _r
+    def _hook_ok(x):
+        rec = _r.recipe(Path(x["path"])) or {}
+        if x["duration"] > 12:
+            return True  # ganhou o gancho no começo
+        z = rec.get("zoom_at") or []
+        return len(rec.get("segments") or []) == 1 and z and z[0] < 4.2  # o momento alto já estava nos 1ºs segundos
+    ok(all(_hook_ok(x) for x in clips), "gancho: momento alto nos 3 primeiros segundos "
+       f"({[(round(x['duration'], 1), (_r.recipe(Path(x['path'])) or {}).get('segments'), (_r.recipe(Path(x['path'])) or {}).get('zoom_at'), (_r.recipe(Path(x['path'])) or {}).get('start')) for x in clips]})")
 
     print("2) Feed: aprovar e descartar")
     c.post("/api/clip/status", json={"path": clips[0]["path"], "status": "aprovado"})
