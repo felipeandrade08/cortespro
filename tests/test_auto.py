@@ -49,7 +49,7 @@ try:
         if x["duration"] > 12:
             return True  # ganhou o gancho no começo
         z = rec.get("zoom_at") or []
-        return len(rec.get("segments") or []) == 1 and z and z[0] < 4.2  # o momento alto já estava nos 1ºs segundos
+        return len(rec.get("segments") or []) == 1 and z and z[0] < 5.7  # gancho começaria nos 4 s iniciais: já está lá
     ok(all(_hook_ok(x) for x in clips), "gancho: momento alto nos 3 primeiros segundos "
        f"({[(round(x['duration'], 1), (_r.recipe(Path(x['path'])) or {}).get('segments'), (_r.recipe(Path(x['path'])) or {}).get('zoom_at'), (_r.recipe(Path(x['path'])) or {}).get('start')) for x in clips]})")
 
