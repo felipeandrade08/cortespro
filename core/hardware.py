@@ -114,16 +114,16 @@ def recommend(hw: dict | None = None, cuda: bool | None = None, encoder: str | N
     elif cuda and vram >= 3:
         whisper = "medium"
         why.append("Placa NVIDIA: legendas num modelo mais preciso, rodando na placa.")
-    elif ram >= 8 and cores >= 6:
+    elif ram >= 7.5 and cores >= 6:
         whisper = "small"
         why.append("Sem placa NVIDIA: legendas no modelo equilibrado, rodando no processador.")
     else:
         whisper = "base"
         why.append("PC mais simples: legendas no modelo rápido, pra não travar.")
     # IA local (Ollama) que escolhe os momentos e escreve as legendas das redes
-    if (cuda and vram >= 10) or (not cuda and ram >= 32):
+    if (cuda and vram >= 10) or (not cuda and ram >= 31):
         ollama = "gemma3:12b"
-    elif ram >= 8:
+    elif ram >= 7.5:  # "8 GB" aparece como 7,8 no Windows
         ollama = "gemma3:4b"
     else:
         ollama = None
@@ -138,7 +138,7 @@ def recommend(hw: dict | None = None, cuda: bool | None = None, encoder: str | N
     else:
         quality = "rapida"
         why.append("Render no processador: qualidade rápida, que ainda fica boa no celular.")
-    tier = "forte" if (cuda and vram >= 6) or (gpu_enc and ram >= 16) else "médio" if ram >= 8 else "básico"
+    tier = "forte" if (cuda and vram >= 6) or (gpu_enc and ram >= 15) else "médio" if ram >= 7.5 else "básico"
     return {"whisper_model": whisper, "whisper_label": WHISPER_LABEL.get(whisper, whisper), "ollama_model": ollama,
             "quality": quality, "encoder": encoder, "encoder_name": config.ENCODER_NAMES.get(encoder, encoder),
             "tier": tier, "why": why}

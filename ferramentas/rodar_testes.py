@@ -19,17 +19,25 @@ PADRAO = ["test_acentos", "test_suporte", "test_edicao", "test_social", "test_av
           "test_e2e", "test_whisper_audio"]
 
 
+LIMITE = int(os.environ.get("CORTESPRO_TESTE_LIMITE", "600"))  # segundos por teste
+
+
 def main(names: list[str]) -> int:
     names = names or PADRAO
     tmp = Path(tempfile.mkdtemp(prefix="cortespro_ci_"))
     res = []
     for n in names:
         env = {**os.environ, "CORTESPRO_CONFIG": str(tmp / f"{n}.json"), "CORTESPRO_FORCE_CPU": "1",
-               "CORTESPRO_NO_BROWSER": "1", "PYTHONIOENCODING": "utf-8"}
+               "CORTESPRO_NO_BROWSER": "1", "PYTHONIOENCODING": "utf-8",
+               "PYTHONUNBUFFERED": "1"}
         print(f"\n===== {n} =====", flush=True)
         t0 = time.time()
         try:
-            r = subprocess.run([sys.executable, str(ROOT / "tests" / f"{n}.py")], cwd=ROOT, env=env, timeout=1500)
+            # se travar, o faulthandler mostra ONDE travou (pilha de cada thread) antes de matar o teste
+            boot = ("import faulthandler,sys,runpy;faulthandler.dump_traceback_later(%d,exit=True);"
+                    "sys.argv=[sys.argv[1]];runpy.run_path(sys.argv[0],run_name='__main__')" % LIMITE)
+            r = subprocess.run([sys.executable, "-u", "-c", boot, str(ROOT / "tests" / f"{n}.py")], cwd=ROOT, env=env,
+                               timeout=LIMITE + 60)
             code = r.returncode
         except subprocess.TimeoutExpired:
             code = "tempo esgotado"

@@ -242,15 +242,20 @@ def render_clip(src: str | Path, start: float, end: float, *, layout: str = "div
            "-progress", "pipe:1", "-nostats", str(tmp_out.resolve())]
 
     progress(20, "Renderizando…")
-    proc = subprocess.Popen(cmd, cwd=tmp, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                            encoding="utf-8", errors="replace")
-    for line in proc.stdout:
-        m = re.match(r"out_time_us=(\d+)", line)
-        if m and total > 0:
-            p = int(m.group(1)) / 1e6 / total
-            progress(20 + min(p, 1) * 78, f"Renderizando… {min(p, 1) * 100:.0f}%")
-    err = proc.stderr.read()
-    proc.wait()
+    # stderr vai pra um arquivo: lendo os dois por pipe, o ffmpeg trava quando enche o buffer do stderr
+    # (no Windows o buffer é minúsculo e qualquer aviso de fonte/legenda enchia)
+    import tempfile as _tf
+    with _tf.TemporaryFile() as errf:
+        proc = subprocess.Popen(cmd, cwd=tmp, stdout=subprocess.PIPE, stderr=errf, stdin=subprocess.DEVNULL,
+                                text=True, encoding="utf-8", errors="replace")
+        for line in proc.stdout:
+            m = re.match(r"out_time_us=(\d+)", line)
+            if m and total > 0:
+                p = int(m.group(1)) / 1e6 / total
+                progress(20 + min(p, 1) * 78, f"Renderizando… {min(p, 1) * 100:.0f}%")
+        proc.wait()
+        errf.seek(0)
+        err = errf.read().decode("utf-8", "replace")
     (tmp / ass_name).unlink(missing_ok=True)
     if proc.returncode != 0:
         tmp_out.unlink(missing_ok=True)

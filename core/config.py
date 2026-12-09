@@ -5,6 +5,24 @@ import json
 import os
 import shutil
 import subprocess
+
+
+class _SafePopen(subprocess.Popen):
+    """Padrões seguros pra todo processo que o CortesPro abre (ffmpeg, yt-dlp…):
+    - stdin vazio: o ffmpeg lê o teclado e pode ficar esperando pra sempre sem janela;
+    - texto em UTF-8: no Windows o padrão é cp1252 e nome com acento quebrava a leitura."""
+
+    def __init__(self, *a, **k):
+        if k.get("stdin") is None:
+            k["stdin"] = subprocess.DEVNULL
+        if (k.get("text") or k.get("universal_newlines")) and not k.get("encoding"):
+            k["encoding"] = "utf-8"
+            k.setdefault("errors", "replace")
+        super().__init__(*a, **k)
+
+
+if not issubclass(subprocess.Popen, _SafePopen):
+    subprocess.Popen = _SafePopen
 from functools import lru_cache
 from pathlib import Path
 
@@ -122,7 +140,7 @@ def ffprobe_bin() -> str:
     return exe
 
 
-ENCODER_NAMES = {"h264_nvenc": "GPU NVIDIA", "h264_amf": "GPU AMD", "h264_qsv": "GPU Intel", "libx264": "CPU"}
+ENCODER_NAMES = {"h264_nvenc": "GPU NVIDIA", "h264_amf": "GPU AMD", "h264_qsv": "GPU Intel", "libx264": "processador"}
 
 
 def _encoder_works(enc: str) -> bool:
