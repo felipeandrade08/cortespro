@@ -1,0 +1,8 @@
+{
+  "_leia": "Dados de quem recebe as contribuições do CortesPro (aba Apoie). Preencha e publique uma versão nova. Deixe a chave vazia pra esconder o Pix.",
+  "pix_chave": "",
+  "pix_nome": "",
+  "pix_cidade": "",
+  "valores": [5, 10, 25, 50],
+  "links": []
+}

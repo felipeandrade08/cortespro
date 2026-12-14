@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # Ordem: rápidos primeiro. Os que precisam de chave/Ollama/navegador ficam de fora por padrão.
 PADRAO = ["test_acentos", "test_suporte", "test_edicao", "test_social", "test_avisos", "test_telegram",
           "test_youtube", "test_render", "test_layouts", "test_celular", "test_auto", "test_curation",
-          "test_e2e", "test_whisper_audio", "test_editor"]
+          "test_e2e", "test_whisper_audio", "test_editor", "test_apoio", "test_janela"]
 
 
 LIMITE = int(os.environ.get("CORTESPRO_TESTE_LIMITE", "600"))  # segundos por teste

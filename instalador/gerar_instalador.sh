@@ -16,7 +16,7 @@ rm -rf "$P"; mkdir -p "$B/dl" "$P/runtime" "$P/ffmpeg/bin" "$P/app" "$RAIZ/insta
 echo "-> Python portátil 64 bits"
 [ -f "$B/dl/py.tar.gz" ] || curl -fL -o "$B/dl/py.tar.gz" "$PY_URL"
 tar xzf "$B/dl/py.tar.gz" -C "$P/runtime"
-( cd "$P/runtime/python" && find . -name "*.pdb" -delete && rm -rf include libs tcl Lib/test Lib/idlelib Lib/tkinter Lib/turtledemo Lib/ensurepip Lib/lib2to3 DLLs/_tkinter.pyd DLLs/tcl*.dll DLLs/tk*.dll )
+( cd "$P/runtime/python" && find . -name "*.pdb" -delete && rm -rf include libs Lib/test Lib/idlelib Lib/tkinter/test Lib/turtledemo Lib/ensurepip Lib/lib2to3 tcl/tix* tcl/dde* tcl/reg* )  # mantém o tkinter: é a tela de abertura
 
 echo "-> bibliotecas (versões Windows)"
 SP="$P/runtime/python/Lib/site-packages"

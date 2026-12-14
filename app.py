@@ -19,6 +19,31 @@ if sys.platform == "win32":
 
     _sp.Popen = _NoWindowPopen
 
+
+def _abertura_rapida() -> bool:
+    """Mostra a tela de abertura NA HORA do clique (processo separado e leve), enquanto o resto carrega.
+    Ela some sozinha quando a janela do app aparece, que já entra com a animação de abertura."""
+    import os as _os
+    if _os.environ.get("CORTESPRO_NO_BROWSER") or "--segundo-plano" in sys.argv:
+        return False
+    try:
+        import socket
+        import subprocess as _s
+        from pathlib import Path as _P
+        port = int(_os.environ.get("CORTESPRO_PORT", 8765))
+        with socket.socket() as so:
+            so.settimeout(0.3)
+            if so.connect_ex(("127.0.0.1", port)) == 0:
+                return False  # já está aberto: o fluxo normal só mostra a janela
+        _s.Popen([sys.executable, str(_P(__file__).resolve().parent / "core" / "abertura.py"), str(port)],
+                 stdin=_s.DEVNULL, stdout=_s.DEVNULL, stderr=_s.DEVNULL, close_fds=True)
+        return True
+    except Exception:
+        return False
+
+
+_SPLASH = _abertura_rapida() if __name__ == "__main__" else False
+
 import json
 import os
 import shutil
@@ -35,7 +60,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core import __version__, automatico, diagnostico, hardware, projeto, chat, config, janela, marca, notify, painel, remoto, social, youtube, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
+from core import __version__, apoio, automatico, diagnostico, hardware, projeto, chat, config, janela, marca, notify, painel, remoto, social, youtube, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
 
 config.ensure_ffmpeg_on_path()
 
@@ -864,6 +889,21 @@ def projetos_export(pid: str, data: dict):
                                lambda progress: str(projeto.export(projeto.load(pid), q, name, progress)))}
 
 
+# ---------- apoie o projeto (o app é grátis) ----------
+@app.get("/api/apoio")
+def apoio_get():
+    d = apoio.dados()
+    return {k: v for k, v in d.items() if k not in ("cidade",)}
+
+
+@app.get("/api/apoio/pix")
+def apoio_pix(valor: float | None = None):
+    try:
+        return apoio.pix(valor)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 # ---------- suporte: relatório de erro + seu PC ----------
 @app.get("/api/relatorio")
 def relatorio():
@@ -1190,7 +1230,7 @@ if __name__ == "__main__":
                                            log_config=None))
     # --segundo-plano: aberto junto com o Windows -> fica só no ícone do relógio, sem abrir o navegador
     if not os.environ.get("CORTESPRO_NO_BROWSER") and "--segundo-plano" not in sys.argv:
-        threading.Timer(1.5, lambda: janela.open_ui(f"http://127.0.0.1:{port}")).start()
+        threading.Timer(1.5, lambda: janela.open_ui(f"http://127.0.0.1:{port}/?abertura=1")).start()
     t = threading.Thread(target=server.run, daemon=True)
     t.start()
     try:

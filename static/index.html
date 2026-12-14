@@ -110,6 +110,62 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
 .groups .g{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center}.groups .g span{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
 @media (max-width:900px){.stylegrid,.rvgrid{grid-template-columns:1fr}}
 .muted{color:var(--mut);font-size:13px}.hide{display:none!important}
+/* ---- casca moderna ---- */
+aside{transition:width .22s cubic-bezier(.2,.8,.2,1),padding .22s;position:relative;z-index:6}
+.logo{display:flex;align-items:center;justify-content:space-between;gap:6px}.logo .mini{display:none;height:30px}
+.collapse{padding:5px;border-color:transparent;background:transparent;color:var(--mut)}.collapse:hover{color:var(--txt);background:var(--surf2)}
+body.side-mini aside{width:76px;padding-left:10px;padding-right:10px}
+body.side-mini .logo{flex-direction:column;padding:0 0 18px}body.side-mini .logo .full{display:none}body.side-mini .logo .mini{display:block}
+body.side-mini .nav{justify-content:center;padding:11px 0}body.side-mini .nav .lbl,body.side-mini .nav .k,body.side-mini #enc{display:none}
+body.side-mini .iconrow{flex-direction:column}body.side-mini .prefs{left:84px;bottom:12px}
+.nav.apoie{color:var(--hl);border:1px solid rgba(242,227,75,.28);margin-bottom:8px}.nav.apoie:hover{background:rgba(242,227,75,.08)}.nav.apoie.on{background:rgba(242,227,75,.12)}
+#enc{padding:0 8px 6px;font-size:12px}
+.iconrow{display:flex;gap:6px}.ib{flex:1;display:grid;place-items:center;padding:9px 0;background:transparent;border-color:var(--line);color:var(--mut)}.ib:hover{color:var(--txt);border-color:var(--line2);background:var(--surf2)}
+.ib.off:hover{color:var(--rec);border-color:var(--rec)}.ib[aria-expanded=true]{color:var(--hl);border-color:var(--hl)}
+.prefs{position:absolute;left:12px;right:12px;bottom:64px;background:var(--surf);border:1px solid var(--line2);border-radius:var(--r-lg);padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:20;min-width:224px;animation:pop .16s ease-out}
+.prefs .openin,.prefs .langsw{justify-content:flex-start;margin:0;align-items:center}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.hright{display:flex;align-items:center;gap:16px}
+.cmdk{display:flex;align-items:center;gap:8px;background:rgba(9,18,19,.6);border-color:var(--line);color:var(--mut);padding:7px 10px 7px 12px;font-weight:400;min-width:250px}
+.cmdk span:first-of-type{flex:1;text-align:left}.cmdk:hover{border-color:var(--line2);color:var(--txt)}
+.kbd{font-size:11px;color:var(--mut);border:1px solid var(--line2);border-radius:5px;padding:1px 5px;font-variant-numeric:tabular-nums}
+/* avisos e diálogos */
+#toasts{position:fixed;right:22px;bottom:22px;display:flex;flex-direction:column;gap:8px;z-index:90;pointer-events:none}
+.toast{pointer-events:auto;max-width:380px;background:var(--surf2);border:1px solid var(--line2);border-left:4px solid var(--hl);border-radius:12px;padding:11px 14px;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:tin .22s cubic-bezier(.2,.9,.2,1);white-space:pre-line}
+.toast.err{border-left-color:var(--rec)}.toast.ok{border-left-color:var(--ok)}.toast.bye{animation:tout .2s ease-in both}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}@keyframes tout{to{opacity:0;transform:translateX(30px)}}
+.dlg{position:fixed;inset:0;background:rgba(3,8,9,.62);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:95;animation:fadein .15s ease}
+.dlg .box{width:min(440px,92vw);background:var(--surf);border:1px solid var(--line2);border-radius:16px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:pop .18s cubic-bezier(.2,.9,.2,1)}
+.dlg p{margin:0 0 16px;line-height:1.55}.dlg .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@keyframes fadein{from{opacity:0}}
+/* paleta de comandos */
+.cmd{position:fixed;inset:0;background:rgba(3,8,9,.55);backdrop-filter:blur(3px);z-index:96;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh;animation:fadein .12s}
+.cmd .box{width:min(620px,92vw);background:var(--surf);border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden;animation:pop .16s}
+.cmd input{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 18px;font-size:16px;background:transparent}
+.cmd ul{list-style:none;margin:0;padding:6px;max-height:52vh;overflow:auto}
+.cmd li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer}
+.cmd li .ico{color:var(--mut)}.cmd li small{margin-left:auto;color:var(--mut);font-size:12px}
+.cmd li.on{background:var(--surf2)}.cmd li.on .ico{color:var(--hl)}
+/* entrada depois da abertura */
+iframe.intro{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:200;background:#0B1617;transition:opacity .45s ease}iframe.intro.bye{opacity:0;pointer-events:none}
+body.enter aside{animation:sidein .5s cubic-bezier(.2,.9,.2,1) both}
+body.enter header,body.enter .wrap>section:not(.hide)>*{animation:upin .5s cubic-bezier(.2,.9,.2,1) both}
+body.enter .wrap>section:not(.hide)>*:nth-child(2){animation-delay:.06s}body.enter .wrap>section:not(.hide)>*:nth-child(3){animation-delay:.12s}
+@keyframes sidein{from{opacity:0;transform:translateX(-24px)}}@keyframes upin{from{opacity:0;transform:translateY(14px)}}
+section{animation:secin .28s ease both}@keyframes secin{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* apoie */
+.apoio-hero{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;align-items:start}
+.apoio-hero h2.big{font-size:30px;line-height:1.12;margin:0 0 10px;font-weight:800;font-stretch:80%}
+.apoio-hero p{margin:0 0 10px;color:var(--txt);opacity:.86;line-height:1.6}
+.pixcard{background:var(--surf);border:1px solid rgba(242,227,75,.35);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.pixcard a.btn{display:inline-block;padding:8px 14px;border:1px solid var(--line2);border-radius:8px;color:var(--txt);text-decoration:none}
+.pixcard img{width:200px;height:200px;background:#fff;border-radius:12px;padding:8px}
+.pixcard .pills{justify-content:center}
+.ways{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.way{background:rgba(19,35,37,.86);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:var(--txt);text-decoration:none}
+.way:hover{border-color:var(--line2)}.way .ico{width:24px;height:24px;color:var(--hl)}.way b{font-size:15px}.way span{color:var(--mut);font-size:13px;line-height:1.45}
+@media (max-width:900px){.apoio-hero{grid-template-columns:1fr}.ways{grid-template-columns:1fr 1fr}.cmdk{display:none}}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}.phead .big{font-size:26px;margin:0 0 2px;font-weight:780}.phead p{margin:0}
 .colls{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
 .coll{position:relative;background:rgba(19,35,37,.86);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 16px 14px;cursor:pointer;min-height:104px;display:flex;flex-direction:column;justify-content:space-between}
@@ -201,7 +257,8 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
 </head>
 <body>
 <aside>
-  <div class="logo"><img src="/static/brand/logo-horizontal-escuro.svg" alt="CortesPro"></div>
+  <div class="logo"><img class="full" src="/static/brand/logo-horizontal-escuro.svg" alt="CortesPro"><img class="mini" src="/static/brand/favicon.svg" alt="CortesPro">
+    <button class="collapse pconly" onclick="toggleSide()" title="Recolher / abrir o menu (Ctrl+B)" aria-label="Recolher o menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg></button></div>
   <button class="menubtn" onclick="document.body.classList.toggle('menuopen')" aria-label="Mais opções">⋯</button>
   <nav class="tabs" aria-label="Seções">
   <div class="nav on" data-tab="baixar" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span class="lbl">Baixar Vídeo</span><span class="short">Baixar</span> <span class="k">1</span></div>
@@ -214,19 +271,27 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
   </nav>
   <div class="spacer"></div>
   <div class="sidefoot">
-  <div class="muted" id="enc" style="padding:0 8px 8px"></div>
-  <div class="pconly foot"><button onclick="openFolder('downloads')" title="Abrir pasta Downloads">Downloads</button><button onclick="openFolder('cuts')" title="Abrir pasta Cortes">Cortes</button></div>
-  <div class="muted vers"><span id="vers"></span> · <a href="#" onclick="checkUpdate();return false">Verificar atualizações</a></div>
-  <div class="pconly openin" role="group" aria-label="Abrir o CortesPro em"><span class="muted">Abrir em</span><button data-open="janela" onclick="setOpen('janela')" title="Janela própria, sem barra de endereço (recomendado)">Janela</button><button data-open="navegador" onclick="setOpen('navegador')" title="No seu navegador padrão">Navegador</button></div>
-  <div class="langsw notr" role="group" aria-label="Idioma / Language"><button data-lang="pt" onclick="setLang('pt')">PT</button><button data-lang="en" onclick="setLang('en')">EN</button></div>
-  <button class="phone pconly" onclick="openSup()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Seu PC e suporte</button>
-  <button class="phone pconly" onclick="openPhone()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>Usar no celular</button>
-  <button class="quit pconly" onclick="quitApp()">Fechar CortesPro</button>
+  <div class="nav apoie" data-tab="apoie" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="lbl">Apoie o CortesPro</span><span class="short">Apoie</span></div>
+  <div class="muted" id="enc"></div>
+  <div class="iconrow pconly">
+    <button class="ib" onclick="openSup()" title="Seu PC e suporte" aria-label="Seu PC e suporte"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/></svg></button>
+    <button class="ib" onclick="openPhone()" title="Usar no celular" aria-label="Usar no celular"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg></button>
+    <button class="ib" id="prefbtn" onclick="togglePrefs(event)" title="Preferências" aria-label="Preferências" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="ib off" onclick="quitApp()" title="Fechar CortesPro" aria-label="Fechar CortesPro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button>
+  </div>
+  <div class="prefs hide" id="prefs" role="dialog" aria-label="Preferências">
+    <b>Preferências</b>
+    <div class="pconly foot"><button onclick="openFolder('downloads')" title="Abrir pasta Downloads">Pasta Downloads</button><button onclick="openFolder('cuts')" title="Abrir pasta Cortes">Pasta Cortes</button></div>
+    <div class="pconly openin" role="group" aria-label="Abrir o CortesPro em"><span class="muted">Abrir em</span><button data-open="janela" onclick="setOpen('janela')" title="Janela própria, sem barra de endereço (recomendado)">Janela</button><button data-open="navegador" onclick="setOpen('navegador')" title="No seu navegador padrão">Navegador</button></div>
+    <div class="langsw notr" role="group" aria-label="Idioma / Language"><span class="muted">Idioma</span><button data-lang="pt" onclick="setLang('pt')">PT</button><button data-lang="en" onclick="setLang('en')">EN</button></div>
+    <div class="muted vers"><span id="vers"></span> · <a href="#" onclick="checkUpdate();return false">Verificar atualizações</a></div>
+    <div class="muted" style="font-size:12px;text-align:center">Atalho: <span class="kbd">Ctrl</span>+<span class="kbd">K</span> pra buscar qualquer coisa</div>
+  </div>
   </div>
 </aside>
 <main>
   <div id="updbar" class="updbar hide"><span id="updmsg"></span><button class="pri" onclick="installUpdate()">Baixar atualização</button><button onclick="$('#updbar').classList.add('hide')">Depois</button></div>
-  <header><div><h1 id="htitle">Baixar Mídia</h1></div><div class="disk" id="disk">…</div></header>
+  <header><div><h1 id="htitle">Baixar Mídia</h1></div><div class="hright"><button class="cmdk pconly" onclick="openCmd()" aria-label="Buscar ou ir para (Ctrl+K)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>Buscar ou ir para…</span><span class="kbd">Ctrl K</span></button><div class="disk" id="disk">…</div></div></header>
   <div class="wrap">
 
   <!-- BAIXAR -->
@@ -388,6 +453,26 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
     </div>
   </div>
 
+  <!-- APOIE -->
+  <section id="apoie" class="hide">
+    <div class="apoio-hero">
+      <div class="card">
+        <h2 class="big">O CortesPro é grátis.<br>E vai continuar sendo.</h2>
+        <p>Sem plano, sem marca d'água e sem limite de cortes. Ele roda no seu PC, então seus vídeos nunca saem da sua máquina.</p>
+        <p>Quem quiser pode ajudar com qualquer valor. A contribuição paga o tempo de desenvolvimento, os testes no Windows e as próximas funções. Ajudar é opcional e não libera nada a mais: todo mundo usa o app completo.</p>
+        <p class="muted">Não quer ou não pode contribuir com dinheiro? Tem outras formas de ajudar logo abaixo, e elas fazem muita diferença.</p>
+      </div>
+      <div class="pixcard" id="pixcard"><div class="muted">Carregando…</div></div>
+    </div>
+    <h3 style="margin:26px 0 12px;font-size:16px">Outras formas de ajudar</h3>
+    <div class="ways">
+      <a class="way" id="w_star" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><b>Dar uma estrela</b><span>No GitHub. Ajuda mais gente a achar o projeto.</span></a>
+      <div class="way" onclick="shareApp()" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><b>Indicar pra alguém</b><span>Copia o link de download pra mandar pra um amigo que faz cortes.</span></div>
+      <div class="way" onclick="openSup()" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><b>Avisar de um erro</b><span>Manda o relatório pelo Seu PC e suporte. Cada erro corrigido ajuda todo mundo.</span></div>
+      <a class="way" id="w_idea" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><b>Sugerir uma ideia</b><span>O que falta no CortesPro? As melhores ideias entram nas próximas versões.</span></a>
+    </div>
+  </section>
+
   <!-- PAINEL -->
   <section id="painel" class="hide">
     <div class="kpis"><div class="kpi"><b id="k_week">0</b><span>cortes nos últimos 7 dias</span></div><div class="kpi"><b id="k_total">0</b><span>cortes no total</span></div>
@@ -524,12 +609,12 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
 </main>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const titles={baixar:'Baixar Mídia',cortes:'Estúdio de Cortes',monitor:'Monitoramento 24/7',arquivos:'Meus Cortes',estilo:'Legenda e Marca',painel:'Painel de resultados',projetos:'Editor de Vídeo'};
+const titles={baixar:'Baixar Mídia',cortes:'Estúdio de Cortes',monitor:'Monitoramento 24/7',arquivos:'Meus Cortes',estilo:'Legenda e Marca',painel:'Painel de resultados',projetos:'Editor de Vídeo',apoie:'Apoie o CortesPro'};
 let found=[], watching=new Set();
 
 $$('.nav').forEach(n=>n.onclick=()=>{$$('.nav').forEach(x=>x.classList.remove('on'));n.classList.add('on');
   Object.keys(titles).forEach(t=>$('#'+t).classList.toggle('hide',t!==n.dataset.tab));$('#htitle').textContent=titles[n.dataset.tab];
-  if(n.dataset.tab==='cortes'){loadSources();aiInfo();} if(n.dataset.tab==='arquivos')loadFiles(); if(n.dataset.tab==='monitor')loadMon(); if(n.dataset.tab==='estilo')loadBrand(); if(n.dataset.tab==='painel')loadPainel(); if(n.dataset.tab==='projetos')loadProj(); if(n.dataset.tab==='cortes')fillPresets('#r_preset','');
+  if(n.dataset.tab==='cortes'){loadSources();aiInfo();} if(n.dataset.tab==='arquivos')loadFiles(); if(n.dataset.tab==='monitor')loadMon(); if(n.dataset.tab==='estilo')loadBrand(); if(n.dataset.tab==='painel')loadPainel(); if(n.dataset.tab==='projetos')loadProj(); if(n.dataset.tab==='apoie')loadApoio(); if(n.dataset.tab==='cortes')fillPresets('#r_preset','');
   if(location.hash!=='#'+n.dataset.tab)history.replaceState(null,'','#'+n.dataset.tab);
   document.body.classList.remove('menuopen');window.scrollTo(0,0);});
 $$('.nav').forEach(n=>n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.click();}}));
@@ -543,14 +628,14 @@ const pick=g=>$(`[data-group=${g}] .on`).dataset.v;
 
 async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
   if(!r.ok){const t=await r.text();let m=t,h='';try{const j=JSON.parse(t);m=typeof j.detail==='string'?j.detail:Array.isArray(j.detail)?'Algum campo está faltando ou inválido.':t;h=j.hint||'';}catch{}
-    alert(m+(h?'\n\n'+h:''));throw new Error(m)}return r.json();}
+    toast(m+(h?'\n'+h:''),'err');throw new Error(m)}return r.json();}
 const fmt=s=>{s=Math.max(0,+s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=(s%60).toFixed(0).padStart(2,'0');return (h?h+':'+String(m).padStart(2,'0'):m)+':'+x};
 const parse=t=>t.split(':').reduce((a,v)=>a*60+(+v),0);
 
 async function updUI(u,manual){if(u.available){$('#updmsg').textContent=t('Uma versão nova do CortesPro está disponível')+`: ${u.available.version}`+(u.available.notes?` · ${u.available.notes}`:'');$('#updbar').classList.remove('hide');}
-  else if(manual)alert(!u.configured?'Atualizações automáticas ainda não foram configuradas nesta versão.':u.error?('Não deu pra verificar: '+u.error):'Você já está na versão mais nova.');}
+  else if(manual)toast(!u.configured?'Atualizações automáticas ainda não foram configuradas nesta versão.':u.error?('Não deu pra verificar: '+u.error):'Você já está na versão mais nova.');}
 async function checkUpdate(){updUI(await api('/api/update/check',{}),true);}
-async function installUpdate(){if(!confirm('Baixar e instalar a atualização agora? O CortesPro vai fechar e o instalador vai abrir.'))return;
+async function installUpdate(){if(!await confirmBox('Baixar e instalar a atualização agora? O CortesPro vai fechar e o instalador vai abrir.'))return;
   const r=await api('/api/update/install',{});watching.add(r.job);$('#updbar').classList.add('hide');}
 async function status(){const s=await api('/api/status');document.body.classList.toggle('remote',!!s.remote_client);$('#vers').textContent='v'+s.version;$('#disk').textContent=`${s.free_gb} GB livres · ${s.base_dir}`;
   $('#enc').textContent='Render: '+({h264_nvenc:'placa NVIDIA',h264_amf:'placa AMD',h264_qsv:'placa Intel'}[s.encoder]||'processador');
@@ -561,13 +646,13 @@ async function doDownload(){const url=$('#url').value.trim();if(!url)return;
 async function loadPrefs(){try{const p=await api('/api/prefs');$$('[data-open]').forEach(b=>b.classList.toggle('on',b.dataset.open===p.open_in));
   if(!p.app_window_available)$('[data-open=janela]').title='Edge ou Chrome não encontrado: vai abrir no navegador';}catch{}}
 async function setOpen(m){const p=await api('/api/prefs',{open_in:m});$$('[data-open]').forEach(b=>b.classList.toggle('on',b.dataset.open===p.open_in));
-  alert(m==='janela'?'Da próxima vez o CortesPro abre numa janela própria.':'Da próxima vez o CortesPro abre no seu navegador.');}
+  toast(m==='janela'?'Da próxima vez o CortesPro abre numa janela própria.':'Da próxima vez o CortesPro abre no seu navegador.');}
 loadPrefs();
 async function quitApp(){
   let msg='Fechar o CortesPro? Cortes em andamento serão interrompidos.';
   try{const m=await api('/api/monitor');if(m.creators.some(c=>c.live))msg='Tem live sendo gravada agora. Fechar mesmo assim? O bloco atual será salvo.';
     else if(m.enabled)msg='O Monitor 24/7 está ligado e para de funcionar se você fechar. Fechar mesmo assim?';}catch{}
-  if(!confirm(msg))return;
+  if(!await confirmBox(msg))return;
   await fetch('/api/quit',{method:'POST'});
   document.body.innerHTML='<div style="margin:auto;text-align:center;color:var(--mut)"><img src="/static/brand/logo-horizontal-escuro.svg" style="height:44px"><p style="margin-top:18px">CortesPro fechado. Para abrir de novo, use o atalho na área de trabalho.</p></div>';}
 async function openFolder(w){fetch('/api/open-folder?which='+w,{method:'POST'})}
@@ -580,13 +665,13 @@ function showChat(){const o=$('#src').selectedOptions[0];const ci=$('#chatinfo')
    :'Sem chat pra este vídeo (só áudio). Tem o chat salvo? <label style="display:inline;color:var(--acc);cursor:pointer;text-decoration:underline">enviar chat<input type="file" id="chatup" class="hide" accept=".json,.jsonl,.txt,.csv"></label> <span>(TwitchDownloader, chat-downloader ou texto [0:12:34] nome: msg)</span>';
   const cu=$('#chatup');if(cu)cu.onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append('file',f);
     const r=await (await fetch('/api/upload?chat_for='+encodeURIComponent($('#src').value),{method:'POST',body:fd})).json();
-    alert(r.chat_msgs?`Chat importado: ${r.chat_msgs} mensagens`:'Não reconheci o formato desse arquivo de chat.');loadSources($('#src').value);};}
+    toast(r.chat_msgs?`Chat importado: ${r.chat_msgs} mensagens`:'Não reconheci o formato desse arquivo de chat.');loadSources($('#src').value);};}
 function showPlayer(){showChat();const p=$('#src').value;$('#player').classList.toggle('hide',!p);if(p)$('#player').src='/media?path='+encodeURIComponent(p);}
 $('#src').onchange=()=>{showPlayer();$('#results').classList.add('hide')};
 $('#up').onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append('file',f);
   $('#up').disabled=true;const r=await (await fetch('/api/upload',{method:'POST',body:fd})).json();$('#up').disabled=false;loadSources(r.path);};
 
-async function analyze(){const path=$('#src').value;if(!path)return alert('Escolha um vídeo primeiro');
+async function analyze(){const path=$('#src').value;if(!path)return toast('Escolha um vídeo primeiro');
   found=[];
   const r=await api('/api/analyze',{path,count:+$('#count').value,clip_len:+$('#len').value,use_chat:true,mode:pick('amode'),priorities:$('#prio').value});watching.add(r.job);
   const wait=setInterval(async()=>{const j=await api('/api/jobs/'+r.job);if(j.status==='concluído'){clearInterval(wait);found=j.result.sort((a,b)=>a.rank-b.rank);showClips();}
@@ -617,16 +702,16 @@ $('#cutlist').addEventListener('click',e=>{const b=e.target.closest('button[data
 const selected=()=>$$('#cutlist .sel:checked').map(c=>c.dataset.p);
 function selCount(){const n=selected().length;$('#selcount').textContent=n?`${n} selecionado(s)`:'';}
 function selAll(){const all=$$('#cutlist .sel');const on=all.some(c=>!c.checked);all.forEach(c=>c.checked=on);selCount();}
-async function exportSel(){const p=selected();if(!p.length)return alert('Selecione os cortes primeiro.');
-  const r=await api('/api/clips/export',{paths:p});alert(`${r.exported} corte(s) copiado(s) para a pasta Exportados.`);openFolder('exports');}
-async function deleteSel(){const p=selected();if(!p.length)return;if(!confirm(`Apagar ${p.length} corte(s)? Os exportados não são apagados.`))return;
+async function exportSel(){const p=selected();if(!p.length)return toast('Selecione os cortes primeiro.');
+  const r=await api('/api/clips/export',{paths:p});toast(`${r.exported} corte(s) copiado(s) para a pasta Exportados.`);openFolder('exports');}
+async function deleteSel(){const p=selected();if(!p.length)return;if(!await confirmBox(`Apagar ${p.length} corte(s)? Os exportados não são apagados.`))return;
   await api('/api/clips/delete',{paths:p});loadFiles();}
-async function deleteOne(p){if(!confirm('Apagar este corte?'))return;await api('/api/clips/delete',{paths:[p]});loadFiles();}
+async function deleteOne(p){if(!await confirmBox('Apagar este corte?'))return;await api('/api/clips/delete',{paths:[p]});loadFiles();}
 
 // ---------- revisão ----------
 let rv=null;
 async function openReview(path){let d;try{d=await api('/api/clip?path='+encodeURIComponent(path));}catch{return}
-  if(!d.src_exists)return alert('O vídeo original deste corte não existe mais (foi apagado ou era um bloco do monitor no modo "só cortes"). Dá pra apagar ou exportar, mas não regerar.');
+  if(!d.src_exists)return toast('O vídeo original deste corte não existe mais (foi apagado ou era um bloco do monitor no modo "só cortes"). Dá pra apagar ou exportar, mas não regerar.');
   rv={path,...d};const r=d.recipe,lo=Math.max(0,r.start-15),hi=Math.min(d.src_duration,r.end+15);
   for(const [id,v] of [['rv_s',r.start],['rv_e',r.end]]){const el=$('#'+id);el.min=lo;el.max=hi;el.value=v;}
   $('#rv_title').value=r.title||'';
@@ -641,7 +726,7 @@ function playSel(){const v=$('#rvsrc'),s=+$('#rv_s').value,e=+$('#rv_e').value;v
   v.ontimeupdate=()=>{if(v.currentTime>=e){v.pause();v.ontimeupdate=null}};}
 function closeReview(){$('#rvsrc').pause();$('#review').classList.add('hide');rv=null;}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rv)closeReview();});
-async function rerender(){const s=+$('#rv_s').value,e=+$('#rv_e').value;if(e-s<3)return alert('O corte precisa ter pelo menos 3 segundos.');
+async function rerender(){const s=+$('#rv_s').value,e=+$('#rv_e').value;if(e-s<3)return toast('O corte precisa ter pelo menos 3 segundos.');
   const groups=rv.groups.length?rv.groups.map((g,i)=>({s:g.s,e:g.e,text:$(`[data-g="${i}"]`).value})):null;
   const r=await api('/api/clip/rerender',{path:rv.path,start:s,end:e,title:$('#rv_title').value,groups});
   watching.add(r.job);closeReview();
@@ -676,16 +761,16 @@ $('#estilo').addEventListener('input',e=>{if(e.target.id!=='logoup')preview();})
 $('#estilo').addEventListener('change',e=>{if(e.target.id!=='logoup')preview();});
 $('[data-group=st_mode]').addEventListener('click',()=>setTimeout(preview,0));
 async function saveBrand(){brand=await api('/api/brand',{preset:brand.name,style:curStyle(),handle:$('#br_handle').value,hashtags_fixas:$('#br_tags').value,...(brand.logo?{logo:curLogo()}:{})});
-  alert(`Modelo "${brand.name}" salvo. Os próximos cortes já saem assim.`);}
+  toast(`Modelo "${brand.name}" salvo. Os próximos cortes já saem assim.`);}
 $('#pr_sel').onchange=async e=>{await api('/api/brand/preset',{action:'activate',name:e.target.value});loadBrand();};
-async function newPreset(){const n=prompt('Nome do novo modelo (ex: nome do canal). Ele começa como cópia do atual.');if(!n)return;
+async function newPreset(){const n=await promptBox('Nome do novo modelo (ex: nome do canal). Ele começa como cópia do atual.');if(!n)return;
   await api('/api/brand/preset',{action:'create',name:n});loadBrand();}
-async function delPreset(){if(!confirm(`Apagar o modelo "${brand.name}"?`))return;await api('/api/brand/preset',{action:'delete',name:brand.name});loadBrand();}
+async function delPreset(){if(!await confirmBox(`Apagar o modelo "${brand.name}"?`))return;await api('/api/brand/preset',{action:'delete',name:brand.name});loadBrand();}
 // ---------- redes (PC) ----------
 async function loadNets(){
   const a=await api('/api/avisos'),n=a.ntfy,d=a.discord,t=a.telegram,tg=$('#pc_tg');
   const sw=(ch,on,lbl='Ligado')=>`<label class="chk"><input type="checkbox" ${on?'checked':''} onchange="api('/api/avisos',{channel:'${ch}',enabled:this.checked}).then(loadNets)"> ${lbl}</label>`;
-  const acts=ch=>`<div class="row" style="margin-top:8px"><button onclick="api('/api/avisos',{channel:'${ch}',test:true}).then(()=>alert('Teste enviado'))">Mandar teste</button><button class="danger" onclick="if(confirm('Desconectar?'))api('/api/avisos',{channel:'${ch}',disconnect:true}).then(loadNets)">Desconectar</button></div>`;
+  const acts=ch=>`<div class="row" style="margin-top:8px"><button onclick="api('/api/avisos',{channel:'${ch}',test:true}).then(()=>toast('Teste enviado'))">Mandar teste</button><button class="danger" onclick="confirmBox('Desconectar?').then(ok=>ok&&api('/api/avisos',{channel:'${ch}',disconnect:true}).then(loadNets))">Desconectar</button></div>`;
   tg.innerHTML=`Chega um aviso com a legenda do <select id="tgnet" style="width:auto;display:inline-block;padding:3px 6px">${['tiktok','reels','shorts','facebook'].map(k=>`<option ${k===a.platform?'selected':''}>${k}</option>`).join('')}</select> quando cada corte fica pronto.
    <details class="avs" ${n.connected?'':'open'}><summary><b>ntfy (recomendado)</b> ${n.connected?'✅':''}</summary>${n.connected?`Canal <b>${esc(n.topic)}</b>. ${sw('ntfy',n.enabled)}${acts('ntfy')}`
      :`<ol style="padding-left:18px;margin:6px 0"><li>Instale o app <b>ntfy</b> no celular (grátis, Android e iPhone).</li><li>Toque em <b>+</b> e assine o canal abaixo (o nome é secreto).</li><li>Clique em Conectar.</li></ol>
@@ -699,7 +784,7 @@ async function loadNets(){
   const y=await api('/api/youtube');const yt=$('#pc_yt');
   if(y.connected)yt.innerHTML=`✅ Conectado${y.channel?' ao canal <b>'+esc(y.channel)+'</b>':''}. Poste e agende pelo botão <b>Legendas</b> de cada corte.
     <div class="row" style="margin-top:10px"><div><label>Visibilidade padrão</label><select id="ytpriv"><option value="public">Público</option><option value="unlisted">Não listado</option><option value="private">Privado</option></select></div>
-    <div class="fit"><button class="danger" onclick="if(confirm('Desconectar o YouTube?'))api('/api/youtube',{disconnect:true}).then(loadNets)">Desconectar</button></div></div>`;
+    <div class="fit"><button class="danger" onclick="confirmBox('Desconectar o YouTube?').then(ok=>ok&&api('/api/youtube',{disconnect:true}).then(loadNets))">Desconectar</button></div></div>`;
   else if(y.configured)yt.innerHTML=`Chave salva. Agora autorize sua conta: <button class="pri" onclick="window.open('/api/youtube/auth','_blank');setTimeout(loadNets,20000)">Conectar YouTube</button> <button onclick="loadNets()">Já autorizei</button>`;
   else yt.innerHTML=`Pra postar e agendar Shorts sozinho, crie uma chave grátis no Google (uns 10 min):
     <ol style="padding-left:18px;color:var(--txt);margin:8px 0"><li>console.cloud.google.com → novo projeto → ative a <b>YouTube Data API v3</b>.</li><li>Tela de consentimento OAuth: Externo, com seu e-mail de testador.</li><li>Credenciais → ID do cliente OAuth → <b>App para computador</b>.</li></ol>
@@ -723,11 +808,11 @@ async function openSoc(path,net){const all=await api('/api/clips');soc=all.find(
     <h3 style="margin:18px 0 8px;font-size:15px">Postar</h3>
     ${yt.connected?`<div class="row"><button class="pri" onclick="postNow()">Postar no YouTube agora</button><div><input type="datetime-local" id="socwhen" value="${when}"></div><button onclick="postNow($('#socwhen').value)">Agendar</button></div>`
       :'<p class="muted">Conecte o YouTube em Legenda e Marca → Redes sociais pra postar e agendar daqui.</p>'}
-    ${tg.connected?`<button style="margin-top:8px" onclick="api('/api/avisos/send',{path:soc.path}).then(r=>{watching.add(r.job);alert('Mandando o aviso…')})">Mandar nos avisos</button>`:''}
+    ${tg.connected?`<button style="margin-top:8px" onclick="api('/api/avisos/send',{path:soc.path}).then(r=>{watching.add(r.job);toast('Mandando o aviso…')})">Mandar nos avisos</button>`:''}
     ${soc.social._ai?`<p class="muted">Textos escritos pela IA (${esc(soc.social._ai)}).</p>`:''}`;
-  $('#soccopy').onclick=()=>navigator.clipboard.writeText(full).then(()=>alert('Copiado!'));}
+  $('#soccopy').onclick=()=>navigator.clipboard.writeText(full).then(()=>toast('Copiado!'));}
 async function postNow(when){const r=await api('/api/post',{path:soc.path,platform:'youtube',publish_at:when||null});watching.add(r.job);
-  $('#socbox').classList.add('hide');alert(when?'Agendando no YouTube… acompanhe na fila.':'Enviando pro YouTube… acompanhe na fila.');}
+  $('#socbox').classList.add('hide');toast(when?'Agendando no YouTube… acompanhe na fila.':'Enviando pro YouTube… acompanhe na fila.');}
 // ---------- painel (PC) ----------
 async function loadPainel(){const p=await api('/api/painel');$('#k_week').textContent=p.week;$('#k_total').textContent=p.total;$('#k_posted').textContent=p.posted;
   $('#k_views').textContent=p.views?p.views.toLocaleString('pt-BR'):'–';const mx=Math.max(1,...p.per_day.map(d=>d.n));
@@ -736,9 +821,65 @@ async function loadPainel(){const p=await api('/api/painel');$('#k_week').textCo
   if(p.top.length)$('#ptop').innerHTML=p.top.map(t=>`<div class="trow"><a href="${esc(t.url)}" target="_blank" style="color:var(--txt)">${esc(t.name)}</a><b>${t.views.toLocaleString('pt-BR')} views</b></div>`).join('');
   if(p.by_creator.length)$('#pcreator').innerHTML=p.by_creator.map(([n,k])=>`<div class="trow"><span>${esc(n)}</span><b>${k}</b></div>`).join('');}
 $('#logoup').onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append('file',f);
-  const r=await fetch('/api/brand/logo?preset='+encodeURIComponent(brand.name),{method:'POST',body:fd});if(!r.ok){alert((await r.json()).detail||'Imagem inválida');return;}
+  const r=await fetch('/api/brand/logo?preset='+encodeURIComponent(brand.name),{method:'POST',body:fd});if(!r.ok){toast((await r.json()).detail||'Imagem inválida');return;}
   brand=await r.json();e.target.value='';logoUI();};
 async function removeLogo(){brand=await api('/api/brand',{preset:brand.name,logo:null});logoUI();}
+
+// ---------- avisos, diálogos e paleta (casca moderna) ----------
+function toast(msg,kind='',ms){let w=$('#toasts');if(!w){w=document.createElement('div');w.id='toasts';w.setAttribute('aria-live','polite');document.body.appendChild(w);}
+  const t=document.createElement('div');t.className='toast '+(kind||(/^(não|erro|falh)/i.test(msg)?'err':''));t.textContent=String(msg);w.appendChild(t);
+  const bye=()=>{t.classList.add('bye');setTimeout(()=>t.remove(),220)};t.onclick=bye;setTimeout(bye,ms||Math.min(9000,2600+msg.length*35));}
+function dialog(html,focusSel){return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="box" role="alertdialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(d);const close=v=>{d.remove();res(v)};d.addEventListener('click',e=>{if(e.target===d)close(null);const b=e.target.closest('[data-r]');if(b)close(b.dataset.r==='ok'?(d.querySelector('input')?d.querySelector('input').value:true):null);});
+  d.addEventListener('keydown',e=>{if(e.key==='Escape')close(null);if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();close(d.querySelector('input')?d.querySelector('input').value:true);}});
+  setTimeout(()=>(d.querySelector(focusSel)||d.querySelector('[data-r=ok]')).focus(),30);});}
+async function confirmBox(msg){const danger=/apagar|remover|desconectar|fechar|parar/i.test(msg);
+  return !!(await dialog(`<p>${esc(msg)}</p><div class="acts"><button data-r="no">Cancelar</button><button data-r="ok" class="${danger?'danger':'pri'}">${danger?'Sim, continuar':'Continuar'}</button></div>`));}
+async function promptBox(msg,def=''){const v=await dialog(`<p>${esc(msg)}</p><input value="${esc(def)}"><div class="acts"><button data-r="no">Cancelar</button><button data-r="ok" class="pri">OK</button></div>`,'input');
+  return v===null||v===true?null:String(v).trim()||null;}
+function toggleSide(){document.body.classList.toggle('side-mini');try{localStorage.setItem('cp_side',document.body.classList.contains('side-mini')?'1':'0')}catch{}}
+try{if(localStorage.getItem('cp_side')==='1')document.body.classList.add('side-mini')}catch{}
+function togglePrefs(e){e&&e.stopPropagation();const p=$('#prefs'),open=p.classList.toggle('hide')===false;$('#prefbtn').setAttribute('aria-expanded',open);}
+document.addEventListener('click',e=>{if(!$('#prefs').classList.contains('hide')&&!e.target.closest('#prefs,#prefbtn')){$('#prefs').classList.add('hide');$('#prefbtn').setAttribute('aria-expanded',false);}});
+const CMDS=()=>[
+  ...$$('.nav[data-tab]').map(n=>({t:'Ir para '+n.querySelector('.lbl').textContent,k:'seção',run:()=>n.click(),ico:n.querySelector('svg').innerHTML})),
+  {t:'Novo projeto no editor',k:'editor',run:()=>{$('.nav[data-tab=projetos]').click();newProj();}},
+  {t:'Gerar cortes de um link',k:'cortes',run:()=>{$('.nav[data-tab=baixar]').click();setTimeout(()=>$('#url')?.focus(),80);}},
+  {t:'Abrir pasta Cortes',k:'pasta',run:()=>openFolder('cuts')},{t:'Abrir pasta Downloads',k:'pasta',run:()=>openFolder('downloads')},
+  {t:'Seu PC e suporte',k:'ajuda',run:()=>openSup()},{t:'Usar no celular',k:'celular',run:()=>openPhone()},
+  {t:'Verificar atualizações',k:'app',run:()=>checkUpdate()},{t:'Recolher / abrir o menu',k:'Ctrl B',run:()=>toggleSide()},
+  {t:'Apoie o CortesPro',k:'Pix',run:()=>$('.nav[data-tab=apoie]').click()},
+  ...(PJ.projects||[]).slice(0,30).map(p=>({t:'Abrir projeto: '+p.name,k:'projeto',run:()=>openProj(p.id)}))];
+function openCmd(){if($('.cmd'))return;if(!PJ.projects.length)api('/api/projetos').then(r=>PJ=r).catch(()=>{});const d=document.createElement('div');d.className='cmd';
+  d.innerHTML='<div class="box" role="dialog" aria-label="Buscar ou ir para"><input placeholder="Digite o que você quer fazer…" aria-label="Buscar"><ul role="listbox"></ul></div>';document.body.appendChild(d);
+  const inp=d.querySelector('input'),ul=d.querySelector('ul');let cur=0,list=[];
+  const norm=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const draw=()=>{const q=norm(inp.value.trim());list=CMDS().filter(c=>!q||q.split(/\s+/).every(w=>norm(c.t+' '+c.k).includes(w))).slice(0,12);cur=Math.min(cur,Math.max(0,list.length-1));
+    ul.innerHTML=list.map((c,i)=>`<li role="option" class="${i===cur?'on':''}" data-i="${i}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${c.ico||'<path d="M9 6l6 6-6 6"/>'}</svg>${esc(c.t)}<small>${esc(c.k)}</small></li>`).join('')||'<li class="muted">Nada encontrado</li>';};
+  const go=i=>{const c=list[i];d.remove();c&&c.run();};
+  inp.oninput=()=>{cur=0;draw()};ul.onclick=e=>{const li=e.target.closest('[data-i]');if(li)go(+li.dataset.i)};d.onclick=e=>{if(e.target===d)d.remove()};
+  inp.onkeydown=e=>{if(e.key==='ArrowDown'){cur=Math.min(list.length-1,cur+1);draw();e.preventDefault()}else if(e.key==='ArrowUp'){cur=Math.max(0,cur-1);draw();e.preventDefault()}
+    else if(e.key==='Enter')go(cur);else if(e.key==='Escape')d.remove();};draw();inp.focus();}
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==='k'){e.preventDefault();openCmd();}if((e.ctrlKey||e.metaKey)&&k==='b'){e.preventDefault();toggleSide();}});
+if(new URLSearchParams(location.search).has('abertura')){history.replaceState(null,'','/'+location.hash);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const enter=()=>{document.body.classList.add('enter');setTimeout(()=>document.body.classList.remove('enter'),900);};
+  if(reduce)enter();else{const f=document.createElement('iframe');f.className='intro';f.src='/static/splash.html?intro=1';f.title='Abertura';document.body.appendChild(f);
+    let done=false;const fim=()=>{if(done)return;done=true;f.classList.add('bye');enter();setTimeout(()=>f.remove(),450);};
+    addEventListener('message',e=>{if(e.data==='cortespro-abertura-fim')fim();});setTimeout(fim,3200);f.addEventListener('click',fim);}}
+// ---------- apoie ----------
+let AP=null,apVal=null;
+async function loadApoio(){AP=AP||await api('/api/apoio');$('#w_star').href=AP.repo;$('#w_idea').href=AP.repo+'/issues/new?title='+encodeURIComponent('Ideia: ');
+  const c=$('#pixcard');if(!AP.configured){c.innerHTML=`<svg class="ico" viewBox="0 0 24 24" style="width:40px;height:40px;color:var(--hl)" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+    <b>Contribuição pelo Pix em breve</b><span class="muted">Enquanto isso, as outras formas de ajudar aqui embaixo já fazem muita diferença.</span>${AP.links.map(l=>`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nome||'Apoiar')}</a>`).join('')}`;return}
+  drawPix();}
+let apPayload='';async function drawPix(){const c=$('#pixcard');const q=apVal?`?valor=${apVal}`:'';const r=await api('/api/apoio/pix'+q);apPayload=r.payload;
+  c.innerHTML=`<b style="font-size:16px">Contribua pelo Pix</b><div class="pills">${AP.valores.map(v=>`<span class="pill ${apVal===v?'on':''}" onclick="apVal=${v};drawPix()">R$ ${v}</span>`).join('')}<span class="pill ${apVal?'':'on'}" onclick="apVal=null;drawPix()">Outro valor</span></div>
+    <img src="${r.qr}" alt="QR code do Pix${apVal?' de R$ '+apVal:''}"><span class="muted">Abra o app do banco, escolha Pix → Ler QR code${apVal?'':' e digite o valor'}.</span>
+    <button class="pri" onclick="navigator.clipboard.writeText(apPayload).then(()=>toast('Pix copia e cola copiado!','ok'))">Copiar Pix copia e cola</button>
+    <span class="muted" style="font-size:12px">Vai pra ${esc(r.nome)}. Chave: ${esc(AP.chave)}</span>${AP.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener" style="color:var(--hl)">${esc(l.nome||'Outras formas')}</a>`).join('')}`;}
+function shareApp(){const u='https://github.com/felipeandrade08/cortespro/releases/latest/download/CortesPro-Setup.exe';
+  navigator.clipboard.writeText(`Conhece o CortesPro? Corta lives e vídeos sozinho com IA e é grátis: ${u}`).then(()=>toast('Link copiado! Cola onde quiser.','ok'),()=>toast(u));}
 
 // ---------- editor: projetos ----------
 let PJ={projects:[],collections:[]},pcoll='__all';
@@ -767,16 +908,16 @@ function renderProj(){const ps=PJ.projects,n=c=>ps.filter(c).length;
 $('#plist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){const r=e.target.closest('.prow');if(r&&!e.target.closest('select,details'))openProj(r.dataset.id);return}
   if(b.dataset.open)openProj(b.dataset.open);
   else if(b.dataset.fav){const p=PJ.projects.find(x=>x.id===b.dataset.fav);await api(`/api/projetos/${p.id}/meta`,{fav:!p.fav});loadProj();}
-  else if(b.dataset.ren){const p=PJ.projects.find(x=>x.id===b.dataset.ren);const n=prompt('Novo nome do projeto:',p.name);if(n){await api(`/api/projetos/${p.id}/meta`,{name:n});loadProj();}}
+  else if(b.dataset.ren){const p=PJ.projects.find(x=>x.id===b.dataset.ren);const n=await promptBox('Novo nome do projeto:',p.name);if(n){await api(`/api/projetos/${p.id}/meta`,{name:n});loadProj();}}
   else if(b.dataset.dup){await api(`/api/projetos/${b.dataset.dup}/duplicar`,{});loadProj();}
-  else if(b.dataset.delp){const p=PJ.projects.find(x=>x.id===b.dataset.delp);if(confirm(`Apagar o projeto "${p.name}"? Os vídeos exportados continuam em Meus Cortes.`)){await fetch('/api/projetos/'+p.id,{method:'DELETE'});loadProj();}}});
+  else if(b.dataset.delp){const p=PJ.projects.find(x=>x.id===b.dataset.delp);if(await confirmBox(`Apagar o projeto "${p.name}"? Os vídeos exportados continuam em Meus Cortes.`)){await fetch('/api/projetos/'+p.id,{method:'DELETE'});loadProj();}}});
 $('#plist').addEventListener('change',async e=>{const s=e.target.closest('.pcol');if(s){await api(`/api/projetos/${s.dataset.id}/meta`,{collection:s.value});loadProj();}});
 function openProj(id){location.href='/editor?p='+id;}
 function newProj(){$('#np_name').value='';$('#newproj').classList.remove('hide');setTimeout(()=>$('#np_name').focus(),50);}
 $('#np_fmt').onclick=e=>{const p=e.target.closest('.pill');if(!p)return;$$('#np_fmt .pill').forEach(x=>x.classList.toggle('on',x===p));};
 async function createProj(){const p=await api('/api/projetos',{name:$('#np_name').value.trim()||'Projeto sem nome',format:$('#np_fmt .on').dataset.v});openProj(p.id);}
-async function newColl(){const n=prompt('Nome da coleção (ex.: nome do canal, "Montagem"):');if(!n)return;await api('/api/projetos/colecoes',{names:[...PJ.collections,n]});loadProj();}
-async function delColl(c){if(!confirm(`Apagar a coleção "${c}"? Os projetos dela ficam em "Sem coleção".`))return;
+async function newColl(){const n=await promptBox('Nome da coleção (ex.: nome do canal, "Montagem"):');if(!n)return;await api('/api/projetos/colecoes',{names:[...PJ.collections,n]});loadProj();}
+async function delColl(c){if(!await confirmBox(`Apagar a coleção "${c}"? Os projetos dela ficam em "Sem coleção".`))return;
   for(const p of PJ.projects.filter(p=>p.collection===c))await api(`/api/projetos/${p.id}/meta`,{collection:''});
   await api('/api/projetos/colecoes',{names:PJ.collections.filter(x=>x!==c)});if(pcoll===c)pcoll='__all';loadProj();}
 async function editClip(path){const b=document.querySelector(`[data-act=edit][data-p="${CSS.escape(path)}"]`);if(b){b.disabled=true;b.textContent='Preparando…';}
@@ -798,7 +939,7 @@ async function openSup(){$('#supbox').classList.remove('hide');supRep=null;
     <ul style="padding-left:18px;margin:10px 0">${rec.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
     ${same?'<p>✅ O CortesPro já está usando a configuração recomendada.</p>':`<button class="pri" onclick="api('/api/hardware/aplicar',{}).then(()=>{status.done=0;status();openSup()})">Usar a recomendada</button>`}`;
   $('#superrs').innerHTML=r.errors.length?r.errors.slice().reverse().map(e=>`<div class="errcard"><b>${esc(e.message)}</b><span class="muted">${esc(e.when)} · ${esc(e.label)}</span><div>${esc(e.hint)}</div></div>`).join(''):'<p class="muted">Nenhum erro desde que o CortesPro abriu. 🎉</p>';}
-async function supCopy(){if(!supRep)supRep=await api('/api/relatorio');try{await navigator.clipboard.writeText(supRep.text);alert('Relatório copiado. Cole na mensagem pro suporte.');}catch{alert('Não deu pra copiar. Use a Pasta de logs e mande o arquivo cortespro.log.');}}
+async function supCopy(){if(!supRep)supRep=await api('/api/relatorio');try{await navigator.clipboard.writeText(supRep.text);toast('Relatório copiado. Cole na mensagem pro suporte.');}catch{toast('Não deu pra copiar. Use a Pasta de logs e mande o arquivo cortespro.log.');}}
 async function supIssue(){if(!supRep)supRep=await api('/api/relatorio');try{await navigator.clipboard.writeText(supRep.text);}catch{}window.open(supRep.issue_url,'_blank');}
 
 async function poll(){try{const js=await api('/api/jobs');
@@ -831,8 +972,8 @@ function renderMon(){if(!mon)return;
 const esc=t=>String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 async function toggleMon(keep){mon=await api('/api/monitor/toggle',{enabled:keep===true?mon.enabled:!mon.enabled,interval:+$('#interval').value});renderMon();}
 async function checkNow(){await api('/api/monitor/check',{});setTimeout(loadMon,1500);}
-async function stopRec(id){if(confirm('Parar a gravação? O bloco atual será fechado e cortado.')){await api('/api/monitor/stop/'+id,{});setTimeout(loadMon,1000);}}
-async function delCreator(id){if(!confirm('Remover este criador?'))return;mon=await (await fetch('/api/monitor/creator/'+id,{method:'DELETE'})).json();renderMon();}
+async function stopRec(id){if(await confirmBox('Parar a gravação? O bloco atual será fechado e cortado.')){await api('/api/monitor/stop/'+id,{});setTimeout(loadMon,1000);}}
+async function delCreator(id){if(!await confirmBox('Remover este criador?'))return;mon=await (await fetch('/api/monitor/creator/'+id,{method:'DELETE'})).json();renderMon();}
 function editCreator(id){const c=mon.creators.find(x=>x.id===id)||{block_min:15,cuts_per_block:3,clip_len:30,quality:'alta',layout:'dividida',cam_pos:'cima',cam_corner:'auto',captions:true,chat:true,keep_raw:false,enabled:true,platform:'twitch'};
   $('#cftitle').textContent=id?'Editar '+c.name:'Novo criador';$('#cf_id').value=id||'';
   $('#cf_channel').value=c.url||c.channel||'';$('#cf_platform').value=c.platform;$('#cf_name').value=id?c.name:'';
@@ -846,7 +987,7 @@ async function saveCreator(){const b={id:$('#cf_id').value||undefined,channel:$(
   cam_pos:$('#cf_campos').value,cam_corner:$('#cf_camcorner').value,handle:$('#cf_handle').value.trim(),captions:$('#cf_captions').checked,chat:$('#cf_chat').checked,
   keep_raw:$('#cf_keep').checked,enabled:$('#cf_enabled').checked,hook:$('#cf_hook').checked,zoom:$('#cf_zoom').checked,emojis:$('#cf_emojis').checked,
   cut_silence:$('#cf_cut').checked,notify:$('#cf_notify').checked,preset:$('#cf_preset').value};
-  if(!b.channel)return alert('Informe o canal');mon=await api('/api/monitor/creator',b);renderMon();$('#cform').classList.add('hide');}
+  if(!b.channel)return toast('Informe o canal');mon=await api('/api/monitor/creator',b);renderMon();$('#cform').classList.add('hide');}
 setInterval(()=>{if(!$('#monitor').classList.contains('hide'))loadMon()},3000);
 async function aiInfo(){let a;try{a=await api('/api/ai');}catch{return}
   const box=$('#aiinfo');
@@ -870,7 +1011,7 @@ function phoneUI(r){$('#ph_on').checked=r.enabled;$('#ph_body').classList.toggle
   $('#ph_noip').classList.toggle('hide',!r.enabled||!!r.url);
   if(r.enabled&&r.url){$('#ph_qr').innerHTML=r.qr;$('#ph_url').textContent=r.url;}}
 $('#ph_on').onchange=async e=>phoneUI(await api('/api/remote',{enabled:e.target.checked}));
-async function phoneNewToken(){if(!confirm('Os celulares já conectados vão precisar escanear o QR code de novo. Continuar?'))return;
+async function phoneNewToken(){if(!await confirmBox('Os celulares já conectados vão precisar escanear o QR code de novo. Continuar?'))return;
   phoneUI(await api('/api/remote',{new_token:true}));}
 // ---------- PWA ----------
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{});
