@@ -40,6 +40,14 @@ EFFECTS = {  # id -> (nome, filtro do ffmpeg, filtro CSS da prévia)
     "desfoque": ("Desfoque", "gblur=sigma=8", "blur(4px)"),
     "granulacao": ("Granulação", "noise=alls=18:allf=t", "contrast(1.05)"),
 }
+# movimento de câmera: (zoom, x, y) do zoompan; `on` = quadro atual, {n} = total de quadros do clipe
+MOVES = {
+    "zoom_in": ("1+0.12*on/{n}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),
+    "zoom_out": ("1.12-0.12*on/{n}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),
+    "pan_right": ("1.12", "(iw-iw/zoom)*on/{n}", "ih/2-(ih/zoom/2)"),
+    "pan_left": ("1.12", "(iw-iw/zoom)*(1-on/{n})", "ih/2-(ih/zoom/2)"),
+    "pan_up": ("1.12", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*(1-on/{n})"),
+}
 TITLE_PRESETS = [
     {"id": "destaque", "name": "Destaque", "font": "bangers", "size": 110, "color": "#FFFFFF", "bg": "", "upper": True},
     {"id": "faixa", "name": "Faixa", "font": "anton", "size": 80, "color": "#14200F", "bg": "#F2E34B", "upper": True},
@@ -126,7 +134,7 @@ def clip_for(media: dict, start: float = 0.0) -> dict:
             "speed": 1.0, "volume": 1.0, "mute": False, "fit": "cover",
             "transform": {"scale": 1.0, "x": 0.0, "y": 0.0, "rot": 0.0, "opacity": 1.0},
             "color": {"brightness": 0.0, "contrast": 1.0, "saturation": 1.0}, "effect": "nenhum",
-            "fade_in": 0.0, "fade_out": 0.0}
+            "fade_in": 0.0, "fade_out": 0.0, "move": "none"}
 
 
 def clip_len(c: dict) -> float:
@@ -150,9 +158,10 @@ def duration(proj: dict) -> float:
 
 
 def caption_words(proj: dict) -> list[dict]:
-    """Palavras da legenda no tempo do PROJETO, a partir dos clipes principais."""
+    """Palavras da legenda no tempo do PROJETO: da fala dos clipes principais e da letra das músicas (faixa A1)."""
     out = []
-    for c in layout_main(proj):
+    layout_main(proj)
+    for c in proj["tracks"]["main"] + proj["tracks"]["audio"]:
         try:
             m = media_of(proj, c["media"])
         except ValueError:
@@ -163,6 +172,7 @@ def caption_words(proj: dict) -> list[dict]:
                 s = c["start"] + (w["s"] - c["in"]) / sp
                 e = c["start"] + (min(w["e"], c["out"]) - c["in"]) / sp
                 out.append({"w": w["w"], "s": round(s, 3), "e": round(max(e, s + 0.05), 3)})
+    out.sort(key=lambda w: w["s"])
     return out
 
 
@@ -279,6 +289,15 @@ def _video_chain(c: dict, m: dict, W: int, H: int) -> tuple[str, str, str]:
     else:  # cover: preenche a tela
         f.append(f"scale=w='trunc({W}*{sc:.4f}/2)*2':h='trunc({H}*{sc:.4f}/2)*2':force_original_aspect_ratio=increase")
     f.append("setsar=1")
+    mv = c.get("move") or "none"
+    if mv in MOVES and c.get("fit") != "contain" and sc >= 0.999:
+        # movimento de câmera (Ken Burns): recorta a tela cheia e anda/aproxima devagar, suave (zoompan em 2x)
+        L = clip_len(c)
+        n = max(1, int(round(L * FPS)))
+        f.append(f"crop={W}:{H},scale={W * 3 // 2}:{H * 3 // 2}")
+        z, x, y = MOVES[mv]
+        f.append(f"zoompan=z='{z.format(n=n)}':x='{x.format(n=n)}':y='{y.format(n=n)}':d=1:s={W}x{H}:fps={FPS}")
+        f.append("setsar=1")
     b, ct, sa = float(col["brightness"]), float(col["contrast"]), float(col["saturation"])
     if abs(b) > 1e-3 or abs(ct - 1) > 1e-3 or abs(sa - 1) > 1e-3:
         f.append(f"eq=brightness={b:.3f}:contrast={ct:.3f}:saturation={sa:.3f}")

@@ -166,6 +166,12 @@ section{animation:secin .28s ease both}@keyframes secin{from{opacity:0;transform
 .way{background:rgba(19,35,37,.86);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:var(--txt);text-decoration:none}
 .way:hover{border-color:var(--line2)}.way .ico{width:24px;height:24px;color:var(--hl)}.way b{font-size:15px}.way span{color:var(--mut);font-size:13px;line-height:1.45}
 @media (max-width:900px){.apoio-hero{grid-template-columns:1fr}.ways{grid-template-columns:1fr 1fr}.cmdk{display:none}}
+.mstep{display:flex;align-items:center;gap:10px;font-size:15px;margin:22px 0 10px}.mstep span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--hl);color:var(--hl-ink);font-size:13px;font-weight:800}
+.drop{border:1.5px dashed var(--line2);border-radius:var(--r-md);padding:16px;text-align:center;color:var(--mut);cursor:pointer}.drop:hover,.drop.over{border-color:var(--hl);color:var(--txt)}.drop b{color:var(--hl)}
+.bgpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.chipbtn{padding:4px 10px;font-size:12.5px}
+.bglist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.bgit{position:relative;background:var(--surf2);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px}.bgit .th{aspect-ratio:16/9;background:#071011 center/cover}
+.bgit span{display:block;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bgit button{position:absolute;top:4px;right:4px;padding:0 7px;background:rgba(0,0,0,.65);border-color:transparent}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}.phead .big{font-size:26px;margin:0 0 2px;font-weight:780}.phead p{margin:0}
 .colls{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
 .coll{position:relative;background:rgba(19,35,37,.86);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 16px 14px;cursor:pointer;min-height:104px;display:flex;flex-direction:column;justify-content:space-between}
@@ -435,7 +441,7 @@ section{animation:secin .28s ease both}@keyframes secin{from{opacity:0;transform
   <!-- EDITOR: PROJETOS -->
   <section id="projetos" class="hide">
     <div class="phead"><div><h2 class="big">Seus projetos</h2><p class="muted">Edite cortes como no CapCut: linha do tempo, textos, músicas, efeitos e legenda palavra por palavra. Os arquivos originais não saem do lugar.</p></div>
-      <button class="pri" onclick="newProj()">+ Novo projeto</button></div>
+      <div class="row" style="flex:0 0 auto;gap:8px"><button onclick="openMusic()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Vídeo com música</button><button class="pri" onclick="newProj()">+ Novo projeto</button></div></div>
     <div class="phead" style="margin-top:6px"><h3 style="margin:0;font-size:16px">Coleções</h3><button onclick="newColl()">+ Nova coleção</button></div>
     <div class="colls" id="colls"></div>
     <div class="phead" style="margin-top:22px"><h3 style="margin:0;font-size:16px" id="plisttitle">Todos os projetos</h3>
@@ -443,6 +449,30 @@ section{animation:secin .28s ease both}@keyframes secin{from{opacity:0;transform
         <select id="psort" style="width:auto" onchange="renderProj()"><option value="rec">Recentes</option><option value="nome">Nome</option><option value="dur">Duração</option></select></div></div>
     <div id="plist" class="plist"></div>
   </section>
+
+  <div id="musbox" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="mustitle">
+    <div class="modalbox narrow" style="max-width:640px">
+      <div class="mhead"><h2 id="mustitle">Vídeo com música</h2><button onclick="closeMusic()">Fechar</button></div>
+      <p class="muted" style="margin-top:6px">A música toca, a letra aparece palavra por palavra no meio da tela e as cenas trocam no ritmo, com movimento e cor de cinema. Depois dá pra mexer em tudo no editor.</p>
+      <h3 class="mstep"><span>1</span> Música</h3>
+      <div class="pills" id="mus_src"><span class="pill on" data-v="link">Link (YouTube, TikTok…)</span><span class="pill" data-v="file">Arquivo do PC</span></div>
+      <div id="mus_link"><input id="mus_url" placeholder="Cole o link da música ou do clipe"></div>
+      <div id="mus_file" class="hide"><div class="drop" id="mus_drop">Arraste o arquivo de música (mp3, m4a, wav) ou <b>clique pra escolher</b></div><div id="mus_song" class="muted"></div></div>
+      <h3 class="mstep"><span>2</span> Cenas de fundo</h3>
+      <div class="drop" id="bg_drop">Arraste vídeos e fotos (paisagens, cidade, pôr do sol…) ou <b>clique pra escolher</b></div>
+      <div id="bg_dl" class="bgpick"></div>
+      <div id="bg_list" class="bglist"></div>
+      <h3 class="mstep"><span>3</span> Estilo</h3>
+      <label>Duração</label><div class="pills" id="mus_len"><span class="pill" data-v="15">15 s</span><span class="pill on" data-v="30">30 s</span><span class="pill" data-v="45">45 s</span><span class="pill" data-v="60">1 min</span></div>
+      <label>Começar em</label><div class="row" style="gap:8px"><div class="pills" id="mus_start" style="margin:0"><span class="pill on" data-v="auto">Melhor parte (automático)</span><span class="pill" data-v="manual">Escolher</span></div><input id="mus_at" class="hide" placeholder="ex.: 1:05" style="width:110px"></div>
+      <label>Troca de cena</label><div class="pills" id="mus_pace"><span class="pill" data-v="calmo">Calma</span><span class="pill on" data-v="medio">No ritmo</span><span class="pill" data-v="rapido">Rápida</span></div>
+      <label>Cor</label><div class="pills" id="mus_look"><span class="pill on" data-v="por-do-sol">Pôr do sol</span><span class="pill" data-v="cinema">Cinema</span><span class="pill" data-v="noite">Noite azul</span><span class="pill" data-v="vivo">Vivo</span><span class="pill" data-v="original">Original</span></div>
+      <label>Letra (opcional)</label><textarea id="mus_lyr" rows="3" placeholder="Cole a letra do trecho pra ficar certinha. Sem letra, a IA escuta a música e escreve sozinha."></textarea>
+      <p class="muted" style="font-size:12.5px">Músicas famosas têm direitos autorais: as redes podem tirar o som do vídeo. No TikTok e no Reels, o mais seguro é usar o som da própria biblioteca deles.</p>
+      <div id="mus_run" class="hide"><div class="muted" id="mus_msg">Começando…</div><div class="bar" style="height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0"><i id="mus_bar" style="display:block;height:100%;width:0;background:var(--hl)"></i></div></div>
+      <button class="go" id="mus_go" onclick="makeMusic()">Criar o vídeo</button>
+    </div>
+  </div>
 
   <div id="newproj" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="nptitle">
     <div class="modalbox narrow">
@@ -824,6 +854,39 @@ $('#logoup').onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=
   const r=await fetch('/api/brand/logo?preset='+encodeURIComponent(brand.name),{method:'POST',body:fd});if(!r.ok){toast((await r.json()).detail||'Imagem inválida');return;}
   brand=await r.json();e.target.value='';logoUI();};
 async function removeLogo(){brand=await api('/api/brand',{preset:brand.name,logo:null});logoUI();}
+
+// ---------- vídeo com música ----------
+let MU=null;
+async function openMusic(){const p=await api('/api/projetos',{name:'Vídeo com música',format:'9:16'});MU={pid:p.id,song:null,bgs:[],media:{}};
+  $('#mus_url').value='';$('#mus_lyr').value='';$('#mus_song').textContent='';$('#bg_list').innerHTML='';$('#mus_run').classList.add('hide');$('#mus_go').disabled=false;
+  const info=await api('/api/editor/info');const vids=info.downloads.filter(d=>/\.(mp4|mkv|webm|mov)$/i.test(d.name));
+  $('#bg_dl').innerHTML=vids.length?`<span class="muted">Ou use dos seus downloads:</span>${vids.slice(0,12).map((d,i)=>`<button class="chipbtn" data-dl="${i}" title="${esc(d.name)}">+ ${esc(d.name.slice(0,28))}</button>`).join('')}`:'';
+  $$('#bg_dl [data-dl]').forEach(b=>b.onclick=async()=>{b.disabled=true;const d=vids[+b.dataset.dl];const r=await api(`/api/projetos/${MU.pid}/midia`,{path:d.path});addBg(r.media);});
+  $('#musbox').classList.remove('hide');}
+async function closeMusic(){$('#musbox').classList.add('hide');if(MU&&!MU.done){await fetch('/api/projetos/'+MU.pid,{method:'DELETE'});}MU=null;}
+function pick1(id){return $(`#${id} .pill.on`)?.dataset.v;}
+['mus_src','mus_len','mus_start','mus_pace','mus_look'].forEach(id=>$('#'+id).addEventListener('click',e=>{const p=e.target.closest('.pill');if(!p)return;$$(`#${id} .pill`).forEach(x=>x.classList.toggle('on',x===p));
+  if(id==='mus_src'){$('#mus_link').classList.toggle('hide',p.dataset.v!=='link');$('#mus_file').classList.toggle('hide',p.dataset.v!=='file');}
+  if(id==='mus_start'){$('#mus_at').classList.toggle('hide',p.dataset.v!=='manual');if(p.dataset.v==='manual')$('#mus_at').focus();}}));
+function fileDrop(el,accept,multi,cb){const inp=document.createElement('input');inp.type='file';inp.accept=accept;inp.multiple=multi;inp.className='hide';el.after(inp);
+  el.onclick=()=>inp.click();inp.onchange=()=>{cb([...inp.files]);inp.value='';};
+  el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');el.ondrop=e=>{e.preventDefault();el.classList.remove('over');cb([...e.dataTransfer.files]);};}
+async function upMU(f,label){label.textContent=`Enviando ${f.name}…`;const fd=new FormData();fd.append('file',f);const r=await fetch(`/api/projetos/${MU.pid}/upload`,{method:'POST',body:fd});
+  if(!r.ok){let m='Não deu pra usar esse arquivo';try{m=(await r.json()).detail}catch{};toast(m,'err');label.textContent='';return null}return (await r.json()).media;}
+fileDrop($('#mus_drop'),'audio/*,video/*',false,async fs=>{if(!fs[0])return;const m=await upMU(fs[0],$('#mus_song'));if(m){MU.song=m.id;$('#mus_song').textContent=`✅ ${m.name} (${fmt(m.dur)})`;}});
+fileDrop($('#bg_drop'),'video/*,image/*',true,async fs=>{for(const f of fs){const tmp=document.createElement('div');tmp.className='muted';$('#bg_list').appendChild(tmp);const m=await upMU(f,tmp);tmp.remove();if(m)addBg(m);}});
+function addBg(m){if(MU.bgs.includes(m.id))return;MU.bgs.push(m.id);MU.media[m.id]=m;const d=document.createElement('div');d.className='bgit';
+  d.innerHTML=`<div class="th" style="background-image:url('/api/projetos/${MU.pid}/thumb/${m.id}?t=1&h=120')"></div><span>${esc(m.name)}</span><button title="Tirar" aria-label="Tirar">×</button>`;
+  d.querySelector('button').onclick=()=>{MU.bgs=MU.bgs.filter(x=>x!==m.id);d.remove();};$('#bg_list').appendChild(d);}
+async function makeMusic(){const src=pick1('mus_src');const body={backgrounds:MU.bgs,length:+pick1('mus_len'),pace:pick1('mus_pace'),look:pick1('mus_look'),lyrics:$('#mus_lyr').value};
+  if(src==='link'){const u=$('#mus_url').value.trim();if(!/^https?:\/\//.test(u))return toast('Cole o link da música.','err');body.song_url=u;}else{if(!MU.song)return toast('Escolha o arquivo da música.','err');body.song_media=MU.song;}
+  if(!MU.bgs.length)return toast('Coloque pelo menos um vídeo ou foto de fundo.','err');
+  if(pick1('mus_start')==='manual'){const v=$('#mus_at').value.trim();const m=v.match(/^(\d+):(\d{1,2})$/);body.start=m?(+m[1]*60+ +m[2]):(+v||0);}else body.start='auto';
+  $('#mus_go').disabled=true;$('#mus_run').classList.remove('hide');
+  try{const {job}=await api(`/api/projetos/${MU.pid}/musica`,body);watching.add(job);
+    for(;;){const j=await api('/api/jobs/'+job);$('#mus_msg').textContent=j.message||'';$('#mus_bar').style.width=(j.progress||0)+'%';
+      if(j.status==='erro'){$('#mus_msg').textContent=j.error+(j.hint?' '+j.hint:'');$('#mus_go').disabled=false;return}
+      if(j.result){MU.done=true;openProj(j.result);return}await new Promise(r=>setTimeout(r,900));}}catch{$('#mus_go').disabled=false;}}
 
 // ---------- avisos, diálogos e paleta (casca moderna) ----------
 function toast(msg,kind='',ms){let w=$('#toasts');if(!w){w=document.createElement('div');w.id='toasts';w.setAttribute('aria-live','polite');document.body.appendChild(w);}

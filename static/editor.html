@@ -390,7 +390,7 @@ function bindTileDrag(){$$('#lbody .tile[data-mid]').forEach(t=>{t.ondragstart=e
 async function addCut(i){const c=INFO.clips[i];const r=await api(`/api/projetos/${PID}/midia`,{path:c.path});if(!M(r.media.id))P.media.push(r.media);addClip(r.media.id,'main');}
 
 function newClip(m,start=0){return {id:uid(),media:m.id,in:0,out:+(m.kind==='image'?5:m.dur).toFixed(3),start:+start.toFixed(3),speed:1,volume:1,mute:false,fit:m.kind==='image'?'contain':'cover',
-  transform:{scale:m.kind==='image'?.5:1,x:0,y:0,rot:0,opacity:1},color:{brightness:0,contrast:1,saturation:1},effect:'nenhum',fade_in:0,fade_out:0};}
+  transform:{scale:m.kind==='image'?.5:1,x:0,y:0,rot:0,opacity:1},color:{brightness:0,contrast:1,saturation:1},effect:'nenhum',fade_in:0,fade_out:0,move:'none'};}
 function addClip(mid,track,at){const m=M(mid);if(!m)return;
   if(track!=='audio'&&m.kind==='audio')track='audio';if(track==='audio'&&m.kind!=='audio'&&!m.has_audio)return toast('Esse arquivo não tem som.');
   const c=newClip(m,at??T);
@@ -402,8 +402,8 @@ function setEffect(id){const c=selClip();if(!c)return toast('Selecione um clipe 
 
 // ---------------- legendas ----------------
 function groupWords(ws,per){const g=[];let cur=[];ws.forEach(w=>{if(cur.length&&(cur.length>=per||w.s-cur[cur.length-1].e>0.6||/[.!?…]$/.test(cur[cur.length-1].w))){g.push(cur);cur=[];}cur.push(w);});if(cur.length)g.push(cur);return g;}
-function capWords(){const out=[];layoutMain();for(const c of P.tracks.main){const m=M(c.media);if(!m||!m.words)continue;const sp=c.speed||1;
-  m.words.forEach((w,i)=>{if(w.s>=c.in&&w.s<c.out){const s=c.start+(w.s-c.in)/sp,e=c.start+(Math.min(w.e,c.out)-c.in)/sp;out.push({w:w.w,s,e:Math.max(e,s+.05),mid:m.id,i});}});}return out;}
+function capWords(){const out=[];layoutMain();for(const c of [...P.tracks.main,...P.tracks.audio]){const m=M(c.media);if(!m||!m.words)continue;const sp=c.speed||1;
+  m.words.forEach((w,i)=>{if(w.s>=c.in&&w.s<c.out){const s=c.start+(w.s-c.in)/sp,e=c.start+(Math.min(w.e,c.out)-c.in)/sp;out.push({w:w.w,s,e:Math.max(e,s+.05),mid:m.id,i});}});}return out.sort((a,b)=>a.s-b.s);}
 function capStyle(){return Object.assign({},INFO.caption_default,P.captions.style||{});}
 function renderCaptionsTab(b){const st=capStyle(),ws=capWords(),vids=P.media.filter(m=>m.kind==='video'&&m.has_audio);
   const missing=vids.filter(m=>!m.words&&P.tracks.main.some(c=>c.media===m.id));
@@ -412,7 +412,7 @@ function renderCaptionsTab(b){const st=capStyle(),ws=capWords(),vids=P.media.fil
     ${missing.length?`<div class="empty" style="padding:14px">${missing.length===1?'Um vídeo da linha do tempo ainda não tem legenda.':missing.length+' vídeos ainda não têm legenda.'}<br><button class="pri" style="margin-top:8px" onclick="genCaptions()">Gerar legenda com IA</button></div>`:''}
     <h4>Estilo</h4>
     <div class="grid2"><div class="fld"><span>Fonte</span><select onchange="capSet('font',this.value)">${fonts}</select></div>
-      <div class="fld"><span>Modo</span><select onchange="capSet('mode',this.value)">${[['destaque','Destaque na palavra'],['classico','Clássico'],['palavra','Uma palavra']].map(([v,l])=>`<option value="${v}" ${v===st.mode?'selected':''}>${l}</option>`).join('')}</select></div></div>
+      <div class="fld"><span>Modo</span><select onchange="capSet('mode',this.value)">${[['destaque','Destaque na palavra'],['classico','Clássico'],['palavra','Uma palavra'],['letra','Letra de música']].map(([v,l])=>`<option value="${v}" ${v===st.mode?'selected':''}>${l}</option>`).join('')}</select></div></div>
     <div class="sl"><span>Tamanho</span><input type="range" min="40" max="160" value="${st.size}" oninput="capSet('size',+this.value,1)" onchange="capSet('size',+this.value)"><b>${st.size}</b></div>
     <div class="sl"><span>Contorno</span><input type="range" min="0" max="14" value="${st.outline}" oninput="capSet('outline',+this.value,1)" onchange="capSet('outline',+this.value)"><b>${st.outline}</b></div>
     <div class="sl"><span>Palavras</span><input type="range" min="1" max="5" value="${st.words}" onchange="capSet('words',+this.value)"><b>${st.words}</b></div>
@@ -420,6 +420,9 @@ function renderCaptionsTab(b){const st=capStyle(),ws=capWords(),vids=P.media.fil
       <label class="row" style="gap:6px">Destaque <input type="color" value="${st.highlight}" onchange="capSet('highlight',this.value)"></label>
       <label class="row" style="gap:6px"><input type="checkbox" ${st.upper?'checked':''} onchange="capSet('upper',this.checked)"> MAIÚSC.</label></div>
     <div class="fld"><span>Posição</span><div class="chips">${[['auto','Automática'],['cima','Em cima'],['meio','No meio'],['baixo','Embaixo']].map(([v,l])=>`<button class="${st.position===v?'on':''}" onclick="capSet('position','${v}')">${l}</button>`).join('')}</div></div>
+    ${P.media.some(m=>m.kind==='audio'&&m.words&&P.tracks.audio.some(c=>c.media===m.id))?`<h4>Letra da música</h4>
+      <p class="muted">A IA ouve a música, mas pode errar umas palavras. Cole a letra certa do trecho (de um site de letras, por exemplo) e ela é encaixada no ritmo.</p>
+      <textarea id="lyrin" rows="4" placeholder="Cole aqui a letra do trecho…"></textarea><button class="pri" style="margin-top:6px" onclick="syncLyrics()">Sincronizar a letra</button>`:''}
     <h4>Texto <span class="muted" style="font-weight:400">${ws.length} palavras</span></h4>
     ${ws.length?`<div class="wlist" id="wlist">${groupWords(ws,st.words).map((g,k)=>`<div class="g" data-k="${k}"><span onclick="seek(${g[0].s})">${short(g[0].s)}</span><input value="${esc(g.map(w=>w.w).join(' '))}" onchange="editGroup(${k},this.value)"></div>`).join('')}</div>`
       :'<div class="empty">Sem legenda na linha do tempo.</div>'}`;}
@@ -431,6 +434,9 @@ function editGroup(k,text){const ws=capWords(),g=groupWords(ws,capStyle().words)
       const mine=Object.keys(byM).length===1?toks:toks.splice(0,Math.ceil(toks.length*idxs.length/g.length));
       const step=(e-s)/Math.max(1,mine.length);const nw=mine.map((t,j)=>({w:t,s:+(s+j*step).toFixed(3),e:+(s+(j+1)*step).toFixed(3)}));
       m.words.splice(i0,i1-i0+1,...nw);}});}
+async function syncLyrics(){const txt=$('#lyrin').value.trim();if(!txt)return toast('Cole a letra primeiro.');
+  const m=P.media.find(m=>m.kind==='audio'&&m.words&&P.tracks.audio.some(c=>c.media===m.id));await save();
+  const r=await api(`/api/projetos/${PID}/letra`,{media:m.id,text:txt});hist.push(snapshot());fut=[];m.words=r.words;changed();toast('Letra sincronizada. Dê play pra conferir.');}
 async function genCaptions(){const vids=P.media.filter(m=>m.kind==='video'&&m.has_audio&&!m.words&&P.tracks.main.some(c=>c.media===m.id));
   await save();for(const m of vids){const {job}=await api(`/api/projetos/${PID}/legenda`,{media:m.id});await waitJob(job,`Legenda de ${m.name}`);}
   const fresh=await api('/api/projetos/'+PID);for(const fm of fresh.media){const m=M(fm.id);if(m)m.words=fm.words;}P.captions.enabled=true;changed();toast('Legenda pronta. Corrija o texto aqui embaixo se precisar.');}
@@ -457,7 +463,8 @@ function renderStage(){if(!P)return;const st=$('#stage');const alive=new Set();l
     const on=T>=c.start&&T<c.start+len(c)-1e-4;e.style.display=on?'block':'none';if(!on)continue;
     const b=boxOf(c,m),tr=c.transform||{};const L=len(c),lt=T-c.start;let op=tr.opacity??1;
     if(c.fade_in>0&&lt<c.fade_in)op*=lt/c.fade_in;if(c.fade_out>0&&lt>L-c.fade_out)op*=(L-lt)/c.fade_out;
-    Object.assign(e.style,{left:b.x*K+'px',top:b.y*K+'px',width:b.w*K+'px',height:b.h*K+'px',transform:`rotate(${tr.rot||0}deg)`,opacity:clamp(op,0,1),filter:cssFilter(c),zIndex:z++,
+    const mv=moveCSS(c,lt/L,b);
+    Object.assign(e.style,{left:b.x*K+'px',top:b.y*K+'px',width:b.w*K+'px',height:b.h*K+'px',transform:`rotate(${tr.rot||0}deg)${mv}`,opacity:clamp(op,0,1),filter:cssFilter(c),zIndex:z++,
       boxShadow:c.effect==='vinheta'?`inset 0 0 ${b.w*K*.25}px #000`:''});}
   for(const a of P.tracks.audio){const m=M(a.media);if(!m)continue;alive.add(a.id);ensureEl(a,m).style.display='none';}
   for(const id of Object.keys(EL))if(!alive.has(id)){EL[id].pause?.();EL[id].remove();delete EL[id];}
@@ -475,12 +482,20 @@ function renderStage(){if(!P)return;const st=$('#stage');const alive=new Set();l
   const cs=capStyle();cap.innerHTML='';
   if(P.captions.enabled){const ws=capWords();const groups=cs.mode==='palavra'?groupWords(ws,1):groupWords(ws,cs.words);
     const g=groups.find(g=>T>=g[0].s&&T<Math.max(g[g.length-1].e,(groups[groups.indexOf(g)+1]?.[0].s??1e9)>g[g.length-1].e+.6?g[g.length-1].e:groups[groups.indexOf(g)+1]?.[0].s??g[g.length-1].e));
-    if(g){const yA={cima:.24,meio:.5,baixo:.76}[cs.position]??(H>W?.7:.82);const fs=cs.size*K,o=cs.outline*K;
+    if(cs.mode==='letra'){const i=ws.findIndex((w,k)=>T>=w.s&&T<(ws[k+1]&&ws[k+1].s-w.e<1.2?ws[k+1].s:w.e+.35));
+      if(i>=0){const w=ws[i],lt=T-w.s,fs=cs.size*K,a=clamp(lt/.21,0,1);const txt=esc(cs.upper?w.w.toUpperCase():w.w);
+        cap.style.top=H*({cima:.24,meio:.5,baixo:.76}[cs.position]??.5)*K+'px';cap.style.fontFamily=`"F-${cs.font}"`;cap.style.fontSize=fs+'px';
+        const ge=clamp(lt/.42,0,1);cap.innerHTML=`<span style="position:relative;display:inline-block;color:${cs.color};text-shadow:0 0 ${fs*.25}px rgba(0,0,0,.65);transform:scale(${1.32-.32*a});filter:blur(${(1-a)*fs*.08}px);opacity:${.45+.55*a}">${txt}`+
+          (ge<1?`<span style="position:absolute;inset:0;transform:scale(${1.5+ge});opacity:${.37*(1-ge)};filter:blur(${fs*.04}px)">${txt}</span>`:'')+`</span>`;}}
+    else if(g){const yA={cima:.24,meio:.5,baixo:.76}[cs.position]??(H>W?.7:.82);const fs=cs.size*K,o=cs.outline*K;
       cap.style.top=H*yA*K+'px';cap.style.fontFamily=`"F-${cs.font}"`;cap.style.fontSize=fs+'px';
       const sh=o?Array.from({length:12},(_,i)=>`${(Math.cos(i*Math.PI/6)*o).toFixed(1)}px ${(Math.sin(i*Math.PI/6)*o).toFixed(1)}px 0 #000`).join(','):'none';
       const cur=g.findIndex((w,i)=>T>=w.s&&(i===g.length-1||T<g[i+1].s));
       cap.innerHTML=g.map((w,i)=>`<span style="color:${cs.mode!=='classico'&&i===cur?cs.highlight:cs.color};text-shadow:${sh};display:inline-block;${cs.mode!=='classico'&&i===cur?'transform:scale(1.12)':''}">${esc(cs.upper?w.w.toUpperCase():w.w)}</span>`).join(' ');}}
   renderSelBox();updateTC();}
+function moveCSS(c,u,b){const mv=c.move||'none';if(mv==='none'||c.fit==='contain'||(c.transform?.scale??1)<.999)return'';u=clamp(u,0,1);
+  const z={zoom_in:1+.12*u,zoom_out:1.12-.12*u}[mv]??1.12;const [W,H]=[W_(),H_()];const sx=(W*(z-1)/2)*K/z,sy=(H*(z-1)/2)*K/z;
+  const tx=mv==='pan_right'?sx*(1-2*u):mv==='pan_left'?-sx*(1-2*u):0,ty=mv==='pan_up'?-sy*(1-2*u):0;return ` scale(${z}) translate(${tx}px,${ty}px)`;}
 function renderSelBox(){$$('#stage .selbox').forEach(x=>x.remove());const c=selClip();if(!c||playing)return;const m=M(c.media);if(!m||m.kind==='audio')return;
   if(!(T>=c.start&&T<c.start+len(c)))return;const b=boxOf(c,m);const d=document.createElement('div');d.className='selbox';
   Object.assign(d.style,{left:b.x*K+'px',top:b.y*K+'px',width:b.w*K+'px',height:b.h*K+'px',transform:`rotate(${c.transform.rot||0}deg)`,zIndex:450});
@@ -627,6 +642,7 @@ function renderInspector(){const box=$('#insp');const c=findSel();
     ${sl('Escala','transform.scale',5,300,1,100,'%')}${sl('Posição X','transform.x',-100,100,1,100,'%')}${sl('Posição Y','transform.y',-100,100,1,100,'%')}
     ${sl('Rotação','transform.rot',-180,180,1,1,'graus')}${sl('Opacidade','transform.opacity',0,100,1,100,'%')}
     <div class="fld"><span>Enquadrar</span><div class="chips"><button class="${c.fit!=='contain'?'on':''}" onclick="commit(()=>findSel().fit='cover')">Preencher a tela</button><button class="${c.fit==='contain'?'on':''}" onclick="commit(()=>findSel().fit='contain')">Mostrar inteiro</button></div></div>
+    <h4>Movimento de câmera</h4><div class="chips">${[['none','Parado'],['zoom_in','Aproximar'],['zoom_out','Afastar'],['pan_right','Andar →'],['pan_left','Andar ←'],['pan_up','Subir']].map(([v,l])=>`<button class="${(c.move||'none')===v?'on':''}" onclick="commit(()=>findSel().move='${v}')">${l}</button>`).join('')}</div>
     <h4>Transição</h4>${sl('Entrada (s)','fade_in',0,3,0.1)}${sl('Saída (s)','fade_out',0,3,0.1)}`;
   if(itab==='audio')body=m.kind==='image'?'<p class="muted">Imagem não tem som.</p>':`<h4>Volume</h4>${sl('Volume','volume',0,200,1,100,'%')}
     <label class="row" style="gap:8px;margin:10px 0"><input type="checkbox" ${c.mute?'checked':''} onchange="commit(()=>findSel().mute=this.checked)"> Tirar o som deste clipe</label>

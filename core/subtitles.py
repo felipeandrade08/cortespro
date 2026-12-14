@@ -84,7 +84,7 @@ def fonts() -> list[dict]:
 
 DEFAULT_STYLE = {
     "font": "bangers",       # id de fonts()
-    "mode": "destaque",      # destaque | classico | palavra
+    "mode": "destaque",      # destaque | classico | palavra | letra (música: palavra com efeito fantasma)
     "size": 92,              # px na tela 1080x1920
     "color": "#FFFFFF",      # cor do texto
     "highlight": "#F2E34B",  # cor da palavra falada (modo destaque)
@@ -184,6 +184,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         gap = words[i + 1]["s"] - words[i]["e"]
         if 0 < gap < 0.6:
             words[i]["e"] = words[i + 1]["s"]
+    if mode == "letra":
+        # música: uma palavra por vez no meio, que entra desfocada e grande e "assenta"; um eco dela se
+        # expande e some atrás (o efeito das edits de letra do TikTok)
+        for i, cur in enumerate(words):
+            s0 = cur["s"]
+            nxt = words[i + 1]["s"] if i + 1 < len(words) else cur["e"] + 0.5
+            e0 = nxt if nxt - cur["e"] < 1.2 else cur["e"] + 0.35
+            t = _esc(up(cur["w"]))
+            p0 = rf"\an5\pos({W // 2},{y})"
+            lines.append(rf"Dialogue: 0,{_ts(s0)},{_ts(e0)},Cap,,0,0,0,,{{{p0}\bord9\blur14\shad0\3c&H000000&\1a&HFF&\3a&H88&}}{t}")
+            lines.append(rf"Dialogue: 1,{_ts(s0)},{_ts(min(e0, s0 + 0.45))},Cap,,0,0,0,,"
+                         rf"{{{p0}\bord0\shad0\blur4\fscx150\fscy150\alpha&HA0&\t(0,420,\fscx250\fscy250\alpha&HFF&)}}{t}")
+            lines.append(rf"Dialogue: 2,{_ts(s0)},{_ts(e0)},Cap,,0,0,0,,"
+                         rf"{{{p0}\bord0\shad0\fscx132\fscy132\blur9\alpha&H90&\t(0,210,\fscx100\fscy100\blur0\alpha&H00&)}}{t}")
+        return head + "\n".join(lines) + "\n"
     for group in group_words(words, 1 if mode == "palavra" else st["words"]):
         g_end = group[-1]["e"]
         if mode == "classico":

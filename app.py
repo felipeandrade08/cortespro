@@ -45,6 +45,7 @@ def _abertura_rapida() -> bool:
 _SPLASH = _abertura_rapida() if __name__ == "__main__" else False
 
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -60,7 +61,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core import __version__, apoio, automatico, diagnostico, hardware, projeto, chat, config, janela, marca, notify, painel, remoto, social, youtube, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
+from core import __version__, apoio, automatico, musica, diagnostico, hardware, projeto, chat, config, janela, marca, notify, painel, remoto, social, youtube, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
 
 config.ensure_ffmpeg_on_path()
 
@@ -676,6 +677,9 @@ def projetos_from_clip(data: dict):
 def editor_info():
     return {"formats": list(projeto.FORMATS), "effects": [{"id": k, "name": v[0], "css": v[2]} for k, v in projeto.EFFECTS.items()],
             "titles": projeto.TITLE_PRESETS, "fonts": subtitles.fonts(), "caption_default": subtitles.style_from(None),
+            "downloads": [{"path": str(c), "name": c.name} for c in sorted(
+                [f for f in config.downloads_dir().glob("*") if f.suffix.lower() in (".mp4", ".mkv", ".webm", ".mov", ".mp3", ".m4a", ".wav")],
+                key=lambda x: -x.stat().st_mtime)][:60] if config.downloads_dir().exists() else [],
             "clips": [{"path": str(c), "name": c.name} for c in sorted(config.cuts_dir().glob("*.mp4"),
                                                                         key=lambda x: -x.stat().st_mtime)
                       if ".renderizando" not in c.name][:60] if config.cuts_dir().exists() else []}
@@ -878,6 +882,52 @@ def projetos_caption(pid: str, data: dict):
         projeto.save(pr)
         return len(mm.get("words") or [])
     return {"job": jobs.submit("analyze", f"Legenda: {m['name']}", work)}
+
+
+@app.post("/api/projetos/{pid}/musica")
+def projetos_music(pid: str, data: dict):
+    """Vídeo com música: baixa a música (se veio link), acha o trecho, ouve a letra e monta as cenas no ritmo."""
+    p = _proj(pid)
+    url = str(data.get("song_url") or "").strip()
+    mid = str(data.get("song_media") or "")
+    if not url and not mid:
+        raise HTTPException(400, "Escolha a música: um arquivo ou um link.")
+    if url and not re.match(r"https?://", url):
+        raise HTTPException(400, "Link inválido.")
+    bgs = [str(x) for x in data.get("backgrounds") or []]
+    if not bgs:
+        raise HTTPException(400, "Escolha pelo menos um vídeo ou imagem de fundo.")
+    for b in bgs + ([mid] if mid else []):
+        try:
+            projeto.media_of(p, b)
+        except ValueError:
+            raise HTTPException(400, "Arquivo não encontrado no projeto.")
+    start = data.get("start")
+    opts = {"start": None if start in (None, "", "auto") else float(start), "length": float(data.get("length") or 30),
+            "pace": str(data.get("pace") or "medio"), "look": str(data.get("look") or "por-do-sol"),
+            "lyrics": str(data.get("lyrics") or "")[:5000]}
+
+    def work(progress):
+        song = mid
+        if url:
+            progress(2, "Baixando a música…")
+            f = downloader.download(url, mode="audio", progress=lambda pc, m: progress(2 + pc * 0.2, m), with_chat=False)
+            pr = projeto.load(pid)
+            song = projeto.add_media(pr, f)["id"]
+            projeto.save(pr)
+        return musica.build(pid, song, bgs, progress=lambda pc, m: progress(22 + pc * 0.78, m), **opts)["id"]
+    return {"job": jobs.submit("render", f"Vídeo com música: {p['name']}", work)}
+
+
+@app.post("/api/projetos/{pid}/letra")
+def projetos_lyrics(pid: str, data: dict):
+    _proj(pid)
+    try:
+        p = musica.resync(pid, str(data.get("media", "")), str(data.get("text") or "")[:5000])
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    m = projeto.media_of(p, data["media"])
+    return {"words": m["words"]}
 
 
 @app.post("/api/projetos/{pid}/exportar")
