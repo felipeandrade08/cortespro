@@ -35,7 +35,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core import __version__, automatico, diagnostico, hardware, chat, config, janela, marca, notify, painel, remoto, social, youtube, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
+from core import __version__, automatico, diagnostico, hardware, projeto, chat, config, janela, marca, notify, painel, remoto, social, youtube, curation, downloader, highlights, jobs, monitor, render, subtitles, transcribe, update
 
 config.ensure_ffmpeg_on_path()
 
@@ -611,6 +611,257 @@ def tg_send(data: dict):
     if not notify.any_connected():
         raise HTTPException(400, "Ligue um aviso primeiro (ntfy, Discord ou Telegram).")
     return {"job": jobs.submit("download", f"Aviso: {c.name}", lambda progress: notify.clip_ready(c))}
+
+
+# ---------- editor de vídeo (projetos) ----------
+@app.get("/editor", response_class=HTMLResponse, include_in_schema=False)
+def editor_page():
+    return (STATIC / "editor.html").read_text(encoding="utf-8")
+
+
+def _proj(pid: str) -> dict:
+    try:
+        return projeto.load(pid)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.get("/api/projetos")
+def projetos_list():
+    return {"projects": projeto.listing(), "collections": projeto.collections()}
+
+
+@app.post("/api/projetos")
+def projetos_new(data: dict):
+    return projeto.create(str(data.get("name") or ""), str(data.get("format") or "9:16"))
+
+
+@app.post("/api/projetos/colecoes")
+def projetos_colecoes(data: dict):
+    return {"collections": projeto.set_collections([str(x) for x in data.get("names") or []])}
+
+
+@app.post("/api/projetos/do_corte")
+def projetos_from_clip(data: dict):
+    c = _clip_path(data.get("path", ""))
+    return {"job": jobs.submit("render", f"Abrindo no editor: {c.name}", lambda progress: projeto.from_clip(c, progress)["id"])}
+
+
+@app.get("/api/editor/info")
+def editor_info():
+    return {"formats": list(projeto.FORMATS), "effects": [{"id": k, "name": v[0], "css": v[2]} for k, v in projeto.EFFECTS.items()],
+            "titles": projeto.TITLE_PRESETS, "fonts": subtitles.fonts(), "caption_default": subtitles.style_from(None),
+            "clips": [{"path": str(c), "name": c.name} for c in sorted(config.cuts_dir().glob("*.mp4"),
+                                                                        key=lambda x: -x.stat().st_mtime)
+                      if ".renderizando" not in c.name][:60] if config.cuts_dir().exists() else []}
+
+
+@app.get("/api/projetos/{pid}")
+def projetos_get(pid: str):
+    return _proj(pid)
+
+
+@app.put("/api/projetos/{pid}")
+def projetos_save(pid: str, data: dict):
+    """Salva o que o editor mandou. A lista de arquivos (mídia) fica com a do servidor: o editor só mexe no texto
+    da legenda e no nome, nunca no caminho dos arquivos."""
+    cur = _proj(pid)
+    by_id = {m["id"]: m for m in cur["media"]}
+    for m in data.get("media") or []:
+        if m.get("id") in by_id:
+            if isinstance(m.get("words"), list):
+                by_id[m["id"]]["words"] = [{"w": str(w["w"])[:60], "s": float(w["s"]), "e": float(w["e"])}
+                                           for w in m["words"] if str(w.get("w", "")).strip()]
+            if m.get("dur") and by_id[m["id"]]["kind"] == "image":
+                by_id[m["id"]]["dur"] = min(3600.0, float(m["dur"]))
+    tracks = data.get("tracks") or {}
+    for k in ("main", "overlay", "titles", "audio"):
+        items = tracks.get(k)
+        if isinstance(items, list):
+            if k != "titles" and any(c.get("media") not in by_id for c in items):
+                raise HTTPException(400, "Clipe aponta pra um arquivo que não está no projeto.")
+            cur["tracks"][k] = items
+    if isinstance(data.get("captions"), dict):
+        cur["captions"] = {"enabled": bool(data["captions"].get("enabled", True)),
+                           "style": subtitles.style_from(data["captions"].get("style"))}
+    if data.get("format") in projeto.FORMATS:
+        cur["format"] = data["format"]
+    if str(data.get("name") or "").strip():
+        cur["name"] = str(data["name"]).strip()[:80]
+    p = projeto.save(cur)
+    return {"ok": True, "updated": p["updated"], "duration": p["duration"]}
+
+
+@app.post("/api/projetos/{pid}/meta")
+def projetos_meta(pid: str, data: dict):
+    _proj(pid)
+    return projeto.set_meta(pid, **{k: v for k, v in data.items() if k in ("name", "collection", "fav")})
+
+
+@app.post("/api/projetos/{pid}/duplicar")
+def projetos_dup(pid: str):
+    _proj(pid)
+    return projeto.duplicate(pid)
+
+
+@app.delete("/api/projetos/{pid}")
+def projetos_del(pid: str):
+    _proj(pid)
+    projeto.delete(pid)
+    return {"ok": True}
+
+
+@app.post("/api/projetos/{pid}/midia")
+def projetos_add_media(pid: str, data: dict):
+    """Adiciona ao projeto um arquivo que já está na pasta do CortesPro (cortes, downloads…)."""
+    p = _proj(pid)
+    f = _check_inside(Path(data.get("path", "")))
+    if not f.exists():
+        raise HTTPException(404, "Arquivo não encontrado")
+    words = None
+    rec = render.recipe(f) if f.suffix.lower() == ".mp4" else None
+    try:
+        m = projeto.add_media(p, f, words=words)
+    except Exception as e:
+        raise HTTPException(400, f"Não deu pra ler esse arquivo: {str(e)[:100]}")
+    projeto.save(p)
+    return {"media": m, "burned_captions": bool(rec and rec.get("captions"))}
+
+
+@app.post("/api/projetos/{pid}/upload")
+async def projetos_upload(pid: str, file: UploadFile = File(...)):
+    p = _proj(pid)
+    name = Path(file.filename or "arquivo").name
+    ext = Path(name).suffix.lower()
+    if ext not in (".mp4", ".mov", ".mkv", ".webm", ".avi", ".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac",
+                   ".png", ".jpg", ".jpeg", ".webp", ".gif"):
+        raise HTTPException(400, "Formato não suportado. Use vídeo (mp4, mov…), áudio (mp3, wav…) ou imagem (png, jpg…).")
+    d = projeto.projects_dir() / "midia"
+    d.mkdir(parents=True, exist_ok=True)
+    dst = d / name
+    i = 2
+    while dst.exists():
+        dst = d / f"{Path(name).stem} ({i}){ext}"
+        i += 1
+    with dst.open("wb") as f:
+        while chunk := await file.read(8 * 1024 * 1024):
+            f.write(chunk)
+    try:
+        m = projeto.add_media(p, dst)
+    except Exception as e:
+        dst.unlink(missing_ok=True)
+        raise HTTPException(400, f"Não deu pra ler esse arquivo: {str(e)[:100]}")
+    projeto.save(p)
+    return {"media": m}
+
+
+@app.get("/api/projetos/{pid}/m/{mid}")
+def projetos_media_file(pid: str, mid: str):
+    try:
+        m = projeto.media_of(_proj(pid), mid)
+    except ValueError:
+        raise HTTPException(404)
+    f = Path(m["path"])
+    if not f.exists():
+        raise HTTPException(404, "Arquivo sumiu da pasta")
+    return FileResponse(f)
+
+
+@app.get("/api/thumb")
+def any_thumb(path: str, t: float = 1.0, h: int = 160):
+    """Miniatura de um vídeo da pasta do CortesPro (usada no editor pra listar os cortes)."""
+    f = _check_inside(Path(path))
+    if not f.exists():
+        raise HTTPException(404)
+    h = max(32, min(360, h))
+    d = config.work_dir() / "miniaturas"
+    d.mkdir(parents=True, exist_ok=True)
+    import hashlib
+    out = d / f"c_{hashlib.md5(str(f).encode()).hexdigest()[:12]}_{int(f.stat().st_mtime)}_{int(t * 10)}_{h}.jpg"
+    if not out.exists():
+        subprocess.run([config.ffmpeg_bin(), "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", str(f), "-frames:v", "1",
+                        "-vf", f"scale=-2:{h}", "-q:v", "5", str(out)], capture_output=True, timeout=30)
+    if not out.exists():
+        raise HTTPException(404)
+    return FileResponse(out, headers={"Cache-Control": "max-age=86400"})
+
+
+@app.get("/api/projetos/{pid}/thumb/{mid}")
+def projetos_thumb(pid: str, mid: str, t: float = 0.0, h: int = 72):
+    try:
+        m = projeto.media_of(_proj(pid), mid)
+    except ValueError:
+        raise HTTPException(404)
+    f = Path(m["path"])
+    h = max(32, min(360, h))
+    if m["kind"] == "audio" or not f.exists():
+        raise HTTPException(404)
+    d = config.work_dir() / "miniaturas"
+    d.mkdir(parents=True, exist_ok=True)
+    out = d / f"{mid}_{int(t * 10)}_{h}.jpg"
+    if not out.exists():
+        args = [config.ffmpeg_bin(), "-v", "error", "-y"]
+        if m["kind"] == "video":
+            args += ["-ss", f"{max(0.0, min(t, m['dur'] - 0.05)):.2f}"]
+        subprocess.run(args + ["-i", str(f), "-frames:v", "1", "-vf", f"scale=-2:{h}", "-q:v", "5", str(out)],
+                       capture_output=True, timeout=30)
+    if not out.exists():
+        raise HTTPException(404)
+    return FileResponse(out, headers={"Cache-Control": "max-age=86400"})
+
+
+@app.get("/api/projetos/{pid}/onda/{mid}")
+def projetos_wave(pid: str, mid: str, n: int = 400):
+    """Forma de onda (picos de 0 a 1) pra desenhar o áudio na linha do tempo."""
+    try:
+        m = projeto.media_of(_proj(pid), mid)
+    except ValueError:
+        raise HTTPException(404)
+    import numpy as np
+    d = config.work_dir() / "ondas"
+    d.mkdir(parents=True, exist_ok=True)
+    cache = d / f"{mid}.json"
+    if cache.exists():
+        return json.loads(cache.read_text())
+    if not m.get("has_audio"):
+        return {"peaks": [], "per_sec": 0}
+    raw = subprocess.run([config.ffmpeg_bin(), "-v", "error", "-i", m["path"], "-ac", "1", "-ar", "2000", "-f", "s16le", "-"],
+                         capture_output=True, timeout=300).stdout
+    a = np.abs(np.frombuffer(raw, dtype=np.int16).astype(np.float32)) / 32768.0
+    per = 20  # 20 valores por segundo
+    k = max(1, 2000 // per)
+    peaks = a[: len(a) // k * k].reshape(-1, k).max(axis=1) if len(a) >= k else a
+    mx = float(peaks.max()) if len(peaks) else 1.0
+    res = {"peaks": [round(float(x) / (mx or 1), 3) for x in peaks], "per_sec": per}
+    cache.write_text(json.dumps(res))
+    return res
+
+
+@app.post("/api/projetos/{pid}/legenda")
+def projetos_caption(pid: str, data: dict):
+    p = _proj(pid)
+    mid = data.get("media", "")
+    try:
+        m = projeto.media_of(p, mid)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+
+    def work(progress):
+        progress(5, "Gerando a legenda com IA…")
+        pr = projeto.load(pid)
+        mm = projeto.transcribe_media(pr, mid)
+        projeto.save(pr)
+        return len(mm.get("words") or [])
+    return {"job": jobs.submit("analyze", f"Legenda: {m['name']}", work)}
+
+
+@app.post("/api/projetos/{pid}/exportar")
+def projetos_export(pid: str, data: dict):
+    p = _proj(pid)
+    q = data.get("quality") if data.get("quality") in config.QUALITY else (config.load().get("quality_default") or "alta")
+    name = str(data.get("name") or p["name"])
+    return {"job": jobs.submit("render", f"Exportando: {name}",
+                               lambda progress: str(projeto.export(projeto.load(pid), q, name, progress)))}
 
 
 # ---------- suporte: relatório de erro + seu PC ----------

@@ -110,6 +110,20 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
 .groups .g{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center}.groups .g span{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
 @media (max-width:900px){.stylegrid,.rvgrid{grid-template-columns:1fr}}
 .muted{color:var(--mut);font-size:13px}.hide{display:none!important}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}.phead .big{font-size:26px;margin:0 0 2px;font-weight:780}.phead p{margin:0}
+.colls{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+.coll{position:relative;background:rgba(19,35,37,.86);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 16px 14px;cursor:pointer;min-height:104px;display:flex;flex-direction:column;justify-content:space-between}
+.coll:hover{border-color:var(--line2)}.coll.on{border-color:var(--hl);background:linear-gradient(160deg,rgba(242,227,75,.13),rgba(19,35,37,.9) 60%)}
+.coll .ico{width:30px;height:30px;color:var(--hl);opacity:.85}.coll .n{position:absolute;top:14px;right:16px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.coll b{font-weight:650}.coll .x{position:absolute;bottom:10px;right:10px;padding:0 7px;border-color:transparent;background:transparent;color:var(--mut);opacity:0}.coll:hover .x{opacity:1}
+.plist{display:flex;flex-direction:column;gap:8px}
+.prow{display:grid;grid-template-columns:96px 1fr 150px 140px auto auto auto;gap:14px;align-items:center;background:rgba(19,35,37,.86);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;cursor:pointer}
+.prow:hover{border-color:var(--line2)}.pth{height:56px;border-radius:7px;background:#071011 center/cover no-repeat}
+.pnm b{display:block;font-weight:650}.prow select{padding:6px 8px}.pdate{font-variant-numeric:tabular-nums;font-size:12.5px}
+.star{background:transparent;border-color:transparent;color:var(--mut);font-size:17px;padding:4px 8px}.star.on{color:var(--hl)}
+.pmenu{position:relative}.pmenu summary{list-style:none;cursor:pointer;padding:6px 10px;border-radius:7px;color:var(--mut)}.pmenu summary::-webkit-details-marker{display:none}
+.pmenu[open] div{position:absolute;right:0;top:34px;z-index:5;background:var(--surf2);border:1px solid var(--line2);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:140px}
+.empty{color:var(--mut);text-align:center;padding:36px;border:1px dashed var(--line2);border-radius:var(--r-lg)}
 .job .hint{font-size:13px;color:var(--txt);margin-top:6px}.job .hint a{color:var(--hl)}
 .hwgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hwgrid div{background:rgba(9,18,19,.6);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px}
 .hwgrid span{display:block;font-size:12px;color:var(--mut)}.hwgrid b{color:var(--txt);font-size:14px}
@@ -160,7 +174,7 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
   .logo{padding:0;flex:1}.logo img{height:30px}
   .menubtn{display:block;font-size:22px;line-height:1;padding:4px 12px;border-color:var(--line)}
   .spacer,#enc,.disk,.nav .k,.nav .lbl{display:none}
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);gap:0;
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(7,1fr);gap:0;
     background:rgba(10,20,21,.97);border-top:1px solid var(--line);padding:6px 4px max(6px,env(safe-area-inset-bottom))}
   .nav{flex-direction:column;gap:3px;padding:6px 2px;border-radius:10px;justify-content:center;font-size:11.5px}
   .nav .short{display:block}.nav .ico{width:23px;height:23px}
@@ -194,8 +208,9 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
   <div class="nav" data-tab="cortes" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.2 8.4 19 17M8.2 15.6 19 7"/></svg><span class="lbl">Gerar Cortes</span><span class="short">Cortes</span> <span class="k">2</span></div>
   <div class="nav" data-tab="monitor" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14M19 19a10 10 0 0 0 0-14"/></svg><span class="lbl">Monitor de Lives</span><span class="short">Monitor</span> <span class="k">3</span></div>
   <div class="nav" data-tab="arquivos" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span class="lbl">Meus Cortes</span><span class="short">Galeria</span> <span class="k">4</span></div>
+  <div class="nav" data-tab="projetos" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15h18M8 5v10M16 5v10"/></svg><span class="lbl">Editor de Vídeo</span><span class="short">Editor</span> <span class="k">5</span></div>
   <div class="nav" data-tab="painel" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lbl">Painel</span><span class="short">Painel</span> <span class="k">6</span></div>
-  <div class="nav" data-tab="estilo" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 6l5 12M5.8 14h6.4M15 18v-6.5a2.5 2.5 0 0 1 5 0V18M15 15h5"/></svg><span class="lbl">Legenda e Marca</span><span class="short">Estilo</span> <span class="k">5</span></div>
+  <div class="nav" data-tab="estilo" role="button" tabindex="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 6l5 12M5.8 14h6.4M15 18v-6.5a2.5 2.5 0 0 1 5 0V18M15 15h5"/></svg><span class="lbl">Legenda e Marca</span><span class="short">Estilo</span> <span class="k">7</span></div>
   </nav>
   <div class="spacer"></div>
   <div class="sidefoot">
@@ -352,6 +367,27 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
     </div>
   </section>
 
+  <!-- EDITOR: PROJETOS -->
+  <section id="projetos" class="hide">
+    <div class="phead"><div><h2 class="big">Seus projetos</h2><p class="muted">Edite cortes como no CapCut: linha do tempo, textos, músicas, efeitos e legenda palavra por palavra. Os arquivos originais não saem do lugar.</p></div>
+      <button class="pri" onclick="newProj()">+ Novo projeto</button></div>
+    <div class="phead" style="margin-top:6px"><h3 style="margin:0;font-size:16px">Coleções</h3><button onclick="newColl()">+ Nova coleção</button></div>
+    <div class="colls" id="colls"></div>
+    <div class="phead" style="margin-top:22px"><h3 style="margin:0;font-size:16px" id="plisttitle">Todos os projetos</h3>
+      <div class="row" style="gap:8px;flex:0 0 auto"><input id="psearch" placeholder="Buscar nesta coleção" style="width:220px" oninput="renderProj()">
+        <select id="psort" style="width:auto" onchange="renderProj()"><option value="rec">Recentes</option><option value="nome">Nome</option><option value="dur">Duração</option></select></div></div>
+    <div id="plist" class="plist"></div>
+  </section>
+
+  <div id="newproj" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="nptitle">
+    <div class="modalbox narrow">
+      <div class="mhead"><h2 id="nptitle">Novo projeto</h2><button onclick="$('#newproj').classList.add('hide')">Fechar</button></div>
+      <label>Nome</label><input id="np_name" placeholder="Ex.: Melhores momentos da semana">
+      <label>Formato</label><div class="pills" id="np_fmt"><span class="pill on" data-v="9:16">9:16 · TikTok, Reels, Shorts</span><span class="pill" data-v="16:9">16:9 · YouTube</span><span class="pill" data-v="1:1">1:1 · Feed</span><span class="pill" data-v="4:5">4:5 · Instagram</span></div>
+      <button class="go" onclick="createProj()">Criar e abrir o editor</button>
+    </div>
+  </div>
+
   <!-- PAINEL -->
   <section id="painel" class="hide">
     <div class="kpis"><div class="kpi"><b id="k_week">0</b><span>cortes nos últimos 7 dias</span></div><div class="kpi"><b id="k_total">0</b><span>cortes no total</span></div>
@@ -488,12 +524,12 @@ input[type=color]{height:42px;padding:4px}input[type=range]{padding:0;accent-col
 </main>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const titles={baixar:'Baixar Mídia',cortes:'Estúdio de Cortes',monitor:'Monitoramento 24/7',arquivos:'Meus Cortes',estilo:'Legenda e Marca',painel:'Painel de resultados'};
+const titles={baixar:'Baixar Mídia',cortes:'Estúdio de Cortes',monitor:'Monitoramento 24/7',arquivos:'Meus Cortes',estilo:'Legenda e Marca',painel:'Painel de resultados',projetos:'Editor de Vídeo'};
 let found=[], watching=new Set();
 
 $$('.nav').forEach(n=>n.onclick=()=>{$$('.nav').forEach(x=>x.classList.remove('on'));n.classList.add('on');
   Object.keys(titles).forEach(t=>$('#'+t).classList.toggle('hide',t!==n.dataset.tab));$('#htitle').textContent=titles[n.dataset.tab];
-  if(n.dataset.tab==='cortes'){loadSources();aiInfo();} if(n.dataset.tab==='arquivos')loadFiles(); if(n.dataset.tab==='monitor')loadMon(); if(n.dataset.tab==='estilo')loadBrand(); if(n.dataset.tab==='painel')loadPainel(); if(n.dataset.tab==='cortes')fillPresets('#r_preset','');
+  if(n.dataset.tab==='cortes'){loadSources();aiInfo();} if(n.dataset.tab==='arquivos')loadFiles(); if(n.dataset.tab==='monitor')loadMon(); if(n.dataset.tab==='estilo')loadBrand(); if(n.dataset.tab==='painel')loadPainel(); if(n.dataset.tab==='projetos')loadProj(); if(n.dataset.tab==='cortes')fillPresets('#r_preset','');
   if(location.hash!=='#'+n.dataset.tab)history.replaceState(null,'','#'+n.dataset.tab);
   document.body.classList.remove('menuopen');window.scrollTo(0,0);});
 $$('.nav').forEach(n=>n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.click();}}));
@@ -574,10 +610,10 @@ async function loadFiles(){const f=await api('/api/files');
   $('#cutlist').innerHTML=f.cuts.map(x=>`<div class="file"><input type="checkbox" class="sel" data-p="${esc(x.path)}" onchange="selCount()" aria-label="Selecionar">
     <video src="/media?path=${encodeURIComponent(x.path)}&v=${bust}" controls preload="metadata"></video>
     <div class="fname">${esc(x.name)}</div><span class="muted">${x.size_mb} MB</span>
-    <div class="facts"><a class="dl" href="/media?path=${encodeURIComponent(x.path)}&download=1" download>Baixar</a><button data-act="soc" data-p="${esc(x.path)}">Legendas</button><button data-act="review" data-p="${esc(x.path)}">Revisar</button><button class="danger" data-act="del" data-p="${esc(x.path)}">Apagar</button></div></div>`).join('')
+    <div class="facts"><a class="dl" href="/media?path=${encodeURIComponent(x.path)}&download=1" download>Baixar</a><button data-act="soc" data-p="${esc(x.path)}">Legendas</button><button data-act="edit" data-p="${esc(x.path)}" title="Abrir no editor de vídeo">Editar</button><button data-act="review" data-p="${esc(x.path)}">Revisar</button><button class="danger" data-act="del" data-p="${esc(x.path)}">Apagar</button></div></div>`).join('')
     ||'<span class="muted">Nenhum corte ainda. Gere cortes na aba Gerar Cortes ou ligue o Monitor 24/7.</span>';selCount();}
 $('#cutlist').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;
-  if(b.dataset.act==='review')openReview(b.dataset.p);else if(b.dataset.act==='soc')openSoc(b.dataset.p);else deleteOne(b.dataset.p);});
+  if(b.dataset.act==='edit')editClip(b.dataset.p);else if(b.dataset.act==='review')openReview(b.dataset.p);else if(b.dataset.act==='soc')openSoc(b.dataset.p);else deleteOne(b.dataset.p);});
 const selected=()=>$$('#cutlist .sel:checked').map(c=>c.dataset.p);
 function selCount(){const n=selected().length;$('#selcount').textContent=n?`${n} selecionado(s)`:'';}
 function selAll(){const all=$$('#cutlist .sel');const on=all.some(c=>!c.checked);all.forEach(c=>c.checked=on);selCount();}
@@ -703,6 +739,51 @@ $('#logoup').onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=
   const r=await fetch('/api/brand/logo?preset='+encodeURIComponent(brand.name),{method:'POST',body:fd});if(!r.ok){alert((await r.json()).detail||'Imagem inválida');return;}
   brand=await r.json();e.target.value='';logoUI();};
 async function removeLogo(){brand=await api('/api/brand',{preset:brand.name,logo:null});logoUI();}
+
+// ---------- editor: projetos ----------
+let PJ={projects:[],collections:[]},pcoll='__all';
+async function loadProj(){PJ=await api('/api/projetos');renderProj();}
+function renderProj(){const ps=PJ.projects,n=c=>ps.filter(c).length;
+  const cards=[['__all','Todos os projetos',n(()=>true),'folder'],['__fav','Favoritos',n(p=>p.fav),'star'],['__none','Sem coleção',n(p=>!p.collection),'folder'],
+    ...PJ.collections.map(c=>[c,c,n(p=>p.collection===c),'folder'])];
+  $('#colls').innerHTML=cards.map(([id,name,k,ic])=>`<div class="coll ${pcoll===id?'on':''}" data-c="${esc(id)}" role="button" tabindex="0">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ic==='star'?'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>':'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>'}</svg>
+    <span class="n">${String(k).padStart(2,'0')}</span><b>${esc(name)}</b>${id.startsWith('__')?'':`<button class="x" title="Apagar coleção" data-del="${esc(id)}">×</button>`}</div>`).join('');
+  $$('#colls .coll').forEach(c=>c.onclick=e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();delColl(d.dataset.del);return}pcoll=c.dataset.c;renderProj();});
+  const q=$('#psearch').value.trim().toLowerCase();let list=ps.filter(p=>pcoll==='__all'||(pcoll==='__fav'?p.fav:pcoll==='__none'?!p.collection:p.collection===pcoll)).filter(p=>!q||p.name.toLowerCase().includes(q));
+  const so=$('#psort').value;list.sort(so==='nome'?(a,b)=>a.name.localeCompare(b.name):so==='dur'?(a,b)=>b.duration-a.duration:(a,b)=>b.updated-a.updated);
+  $('#plisttitle').textContent=cards.find(c=>c[0]===pcoll)?.[1]||'Projetos';
+  const dt=t=>new Date(t*1000).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const th=p=>p.thumb?(p.thumb.kind==='image'?`/api/thumb?path=${encodeURIComponent(p.thumb.path)}&t=0`:`/api/thumb?path=${encodeURIComponent(p.thumb.path)}&t=${p.thumb.t.toFixed(1)}`):'';
+  $('#plist').innerHTML=list.length?list.map(p=>`<div class="prow" data-id="${p.id}">
+      <div class="pth" style="${th(p)?`background-image:url('${th(p)}')`:''}"></div>
+      <div class="pnm"><b>${esc(p.name)}</b><span class="muted">${p.w} × ${p.h} · ${p.fps} fps · ${fmt(p.duration||0)}</span></div>
+      <select class="pcol" data-id="${p.id}" aria-label="Coleção"><option value="">Sem coleção</option>${PJ.collections.map(c=>`<option ${c===p.collection?'selected':''}>${esc(c)}</option>`).join('')}</select>
+      <span class="muted pdate">${dt(p.updated)}</span>
+      <button class="star ${p.fav?'on':''}" data-fav="${p.id}" title="Favorito">★</button>
+      <button data-open="${p.id}" class="pri">Abrir</button>
+      <details class="pmenu"><summary title="Mais opções">⋯</summary><div><button data-ren="${p.id}">Renomear</button><button data-dup="${p.id}">Duplicar</button><button class="danger" data-delp="${p.id}">Apagar</button></div></details></div>`).join('')
+    :`<div class="empty">${ps.length?'Nada por aqui.':'Nenhum projeto ainda. Clique em <b>+ Novo projeto</b> ou em <b>Editar</b> num corte de Meus Cortes.'}</div>`;}
+$('#plist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){const r=e.target.closest('.prow');if(r&&!e.target.closest('select,details'))openProj(r.dataset.id);return}
+  if(b.dataset.open)openProj(b.dataset.open);
+  else if(b.dataset.fav){const p=PJ.projects.find(x=>x.id===b.dataset.fav);await api(`/api/projetos/${p.id}/meta`,{fav:!p.fav});loadProj();}
+  else if(b.dataset.ren){const p=PJ.projects.find(x=>x.id===b.dataset.ren);const n=prompt('Novo nome do projeto:',p.name);if(n){await api(`/api/projetos/${p.id}/meta`,{name:n});loadProj();}}
+  else if(b.dataset.dup){await api(`/api/projetos/${b.dataset.dup}/duplicar`,{});loadProj();}
+  else if(b.dataset.delp){const p=PJ.projects.find(x=>x.id===b.dataset.delp);if(confirm(`Apagar o projeto "${p.name}"? Os vídeos exportados continuam em Meus Cortes.`)){await fetch('/api/projetos/'+p.id,{method:'DELETE'});loadProj();}}});
+$('#plist').addEventListener('change',async e=>{const s=e.target.closest('.pcol');if(s){await api(`/api/projetos/${s.dataset.id}/meta`,{collection:s.value});loadProj();}});
+function openProj(id){location.href='/editor?p='+id;}
+function newProj(){$('#np_name').value='';$('#newproj').classList.remove('hide');setTimeout(()=>$('#np_name').focus(),50);}
+$('#np_fmt').onclick=e=>{const p=e.target.closest('.pill');if(!p)return;$$('#np_fmt .pill').forEach(x=>x.classList.toggle('on',x===p));};
+async function createProj(){const p=await api('/api/projetos',{name:$('#np_name').value.trim()||'Projeto sem nome',format:$('#np_fmt .on').dataset.v});openProj(p.id);}
+async function newColl(){const n=prompt('Nome da coleção (ex.: nome do canal, "Montagem"):');if(!n)return;await api('/api/projetos/colecoes',{names:[...PJ.collections,n]});loadProj();}
+async function delColl(c){if(!confirm(`Apagar a coleção "${c}"? Os projetos dela ficam em "Sem coleção".`))return;
+  for(const p of PJ.projects.filter(p=>p.collection===c))await api(`/api/projetos/${p.id}/meta`,{collection:''});
+  await api('/api/projetos/colecoes',{names:PJ.collections.filter(x=>x!==c)});if(pcoll===c)pcoll='__all';loadProj();}
+async function editClip(path){const b=document.querySelector(`[data-act=edit][data-p="${CSS.escape(path)}"]`);if(b){b.disabled=true;b.textContent='Preparando…';}
+  try{const {job}=await api('/api/projetos/do_corte',{path});watching.add(job);
+    for(;;){const j=await api('/api/jobs/'+job);if(b)b.textContent=Math.round(j.progress||0)+'%';
+      if(j.status==='erro'){if(b){b.disabled=false;b.textContent='Editar';}return}
+      if(j.result){openProj(j.result);return}await new Promise(r=>setTimeout(r,900));}}catch{if(b){b.disabled=false;b.textContent='Editar';}}}
 
 // ---------- seu PC e suporte ----------
 let supRep=null;

@@ -120,8 +120,8 @@ def _ass_color(hexc: str, alpha: int = 0) -> str:
     return f"&H{alpha:02X}{b}{g}{r}".upper()
 
 
-def caption_y(position: str, auto_y: int) -> int:
-    H = config.OUT_H
+def caption_y(position: str, auto_y: int, H: int | None = None) -> int:
+    H = H or config.OUT_H
     return {"cima": int(H * 0.24), "meio": int(H * 0.5), "baixo": int(H * 0.76)}.get(position, auto_y)
 
 
@@ -139,15 +139,16 @@ def group_words(words: list[dict], per: int) -> list[list[dict]]:
 
 
 def build_ass(words: list[dict], duration: float, title: str = "", handle: str = "",
-              caption_y_auto: int = 1250, words_per_line: int | None = None, style: dict | None = None) -> str:
+              caption_y_auto: int = 1250, words_per_line: int | None = None, style: dict | None = None,
+              W: int | None = None, H: int | None = None) -> str:
     """Gera o .ass com: título no topo, @ marca d'água e legenda no estilo escolhido."""
     st = style_from(style)
     if words_per_line:
         st["words"] = words_per_line
-    W, H = config.OUT_W, config.OUT_H
+    W, H = W or config.OUT_W, H or config.OUT_H
     fam = _family(st["font"])
     col, hl = _ass_color(st["color"]), _ass_color(st["highlight"])
-    y = caption_y(st["position"], caption_y_auto)
+    y = caption_y(st["position"], caption_y_auto, H)
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}

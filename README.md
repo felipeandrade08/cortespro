@@ -26,6 +26,7 @@ Abra o arquivo e clique em **Próximo** até o fim. Tudo o que o app precisa já
 - **Edição automática**: gancho nos 3 primeiros segundos, zoom de impacto, emojis automáticos e corte de pausas.
 - **Posta e agenda no YouTube Shorts** sozinho, e **manda cada corte no seu Telegram**.
 - **Painel de resultados** com cortes por dia, por criador e views.
+- **Editor de vídeo** estilo CapCut: linha do tempo com várias faixas, textos, músicas, efeitos, velocidade e legenda palavra por palavra.
 
 ## Requisitos
 
