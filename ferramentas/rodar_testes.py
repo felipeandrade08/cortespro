@@ -19,11 +19,12 @@ PADRAO = ["test_acentos", "test_suporte", "test_edicao", "test_social", "test_av
           "test_e2e", "test_whisper_audio", "test_editor", "test_apoio", "test_janela"]
 
 
+SO_LINUX = {"test_janela"}  # usa um navegador falso em shell script
 LIMITE = int(os.environ.get("CORTESPRO_TESTE_LIMITE", "600"))  # segundos por teste
 
 
 def main(names: list[str]) -> int:
-    names = names or PADRAO
+    names = names or [n for n in PADRAO if not (sys.platform == "win32" and n in SO_LINUX)]
     tmp = Path(tempfile.mkdtemp(prefix="cortespro_ci_"))
     res = []
     for n in names:
