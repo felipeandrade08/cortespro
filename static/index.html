@@ -877,7 +877,7 @@ let apPayload='';async function drawPix(){const c=$('#pixcard');const q=apVal?`?
   c.innerHTML=`<b style="font-size:16px">Contribua pelo Pix</b><div class="pills">${AP.valores.map(v=>`<span class="pill ${apVal===v?'on':''}" onclick="apVal=${v};drawPix()">R$ ${v}</span>`).join('')}<span class="pill ${apVal?'':'on'}" onclick="apVal=null;drawPix()">Outro valor</span></div>
     <img src="${r.qr}" alt="QR code do Pix${apVal?' de R$ '+apVal:''}"><span class="muted">Abra o app do banco, escolha Pix → Ler QR code${apVal?'':' e digite o valor'}.</span>
     <button class="pri" onclick="navigator.clipboard.writeText(apPayload).then(()=>toast('Pix copia e cola copiado!','ok'))">Copiar Pix copia e cola</button>
-    <span class="muted" style="font-size:12px">Vai pra ${esc(r.nome)}. Chave: ${esc(AP.chave)}</span>${AP.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener" style="color:var(--hl)">${esc(l.nome||'Outras formas')}</a>`).join('')}`;}
+    <span class="muted" style="font-size:12px">Chave Pix: ${esc(AP.chave)}. O app do banco mostra o nome de quem recebe antes de você confirmar.</span>${AP.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener" style="color:var(--hl)">${esc(l.nome||'Outras formas')}</a>`).join('')}`;}
 function shareApp(){const u='https://github.com/felipeandrade08/cortespro/releases/latest/download/CortesPro-Setup.exe';
   navigator.clipboard.writeText(`Conhece o CortesPro? Corta lives e vídeos sozinho com IA e é grátis: ${u}`).then(()=>toast('Link copiado! Cola onde quiser.','ok'),()=>toast(u));}
 
